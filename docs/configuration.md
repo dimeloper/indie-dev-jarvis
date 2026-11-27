@@ -14,6 +14,7 @@ Copy `app/config.js` to `config.local.js` in the repository root and edit the co
 | `sheetId` | `''` | ID of a link-shared Google Sheet |
 | `feedUrl` | `''` | URL of a JSON feed. Takes priority over `sheetId`. With both empty, the display shows demo data |
 | `sheetRemote` | `false` | Read the **Remote** tab every 10 seconds and switch modes when its row changes |
+| `hideApps` | `[]` | App names to leave out of every view and total, written exactly as in the feed. Use it for apps that are in the sheet but have nothing to report yet |
 | `studioRotateSeconds` | `0` | Seconds Studio shows each page before moving on: the overview, then each app activity page. `0` keeps the page you chose |
 | `fxConversion` | `false` | Convert store proceeds in other currencies to `reportCurrency` |
 | `labels` | See `app/config.js` | Text for `openIssues` and `featuredSuccess` |

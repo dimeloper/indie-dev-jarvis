@@ -47,7 +47,7 @@
   }
   function pad(n) { return ('0' + n).slice(-2); }
   function render() {
-    var open = state.incidents.filter(function(r) { return r[0] && !r[4]; });
+    var open = window.studioOverview.visible(state).incidents.filter(function(r) { return r[0] && !r[4]; });
     var banner = el('incident');
     banner.hidden = mode !== 'Focus' || !open.length || !incidentsOnline;
     banner.textContent = banner.hidden ? '' : open[0][1] + ' · ' + open[0][2];

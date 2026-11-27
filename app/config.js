@@ -12,6 +12,8 @@ window.jarvisConfig = {
   sheetRemote: false,
   // Convert store proceeds in other currencies to reportCurrency with ECB rates from frankfurter.dev.
   fxConversion: false,
+  // App names to leave out of every view and total, exactly as written in the feed.
+  hideApps: [],
   // Seconds Studio shows each page before moving on: overview, then app activity. 0 keeps the page you chose.
   studioRotateSeconds: 0,
   labels: { openIssues: 'Open issues', featuredSuccess: 'Success rate · 7d' },

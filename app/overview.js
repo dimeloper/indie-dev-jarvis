@@ -66,6 +66,19 @@
     });
     return names;
   }
+  // Apps named in hideApps are dropped from every tab before anything is counted or drawn.
+  const hiddenApps = new Set((Array.isArray(settings.hideApps) ? settings.hideApps : []).map(String));
+  const appColumn = { apps: 0, products: 0, daily: 0, incidents: 1, store: 0 };
+  function visible(state) {
+    if (!hiddenApps.size) return state;
+    const shown = {};
+    Object.keys(state).forEach(function (key) {
+      const column = appColumn[key];
+      shown[key] = column === undefined || !Array.isArray(state[key]) ? state[key]
+        : state[key].filter(function (row) { return !hiddenApps.has(String(row[column])); });
+    });
+    return shown;
+  }
   function studioApps(state) {
     const separateApps = partnerApps(state.products || []);
     return state.apps.filter(function (row) { return !separateApps.has(row[0]); });
@@ -215,6 +228,7 @@
     renderIosProceeds(state.store || [], fxRates);
   }
   function render(state, incidentsOnline, fxRates) {
+    state = visible(state);
     const allProducts = state.products || [];
     const daily = (state.daily || []).filter(function (row) { return row[2] === 'All'; });
     renderFeaturedApp(state, allProducts, fxRates || {});
@@ -285,6 +299,7 @@
 
   // App activity: one row per reporting app, a totals row, and a single line for apps without data.
   function activityModel(state) {
+    state = visible(state);
     const products = {};
     (state.products || []).forEach(function (row) { products[row[0]] = row; });
     const daily = {};
@@ -469,5 +484,5 @@
 
   window.addEventListener('resize', scale);
   scale();
-  window.studioOverview = { render: render, renderActivity: renderActivity, activityPages: activityPages, tick: tick };
+  window.studioOverview = { render: render, visible: visible, renderActivity: renderActivity, activityPages: activityPages, tick: tick };
 }());
