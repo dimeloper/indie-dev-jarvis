@@ -114,4 +114,4 @@ npm run build  # writes the web and Tizen sources to dist/
 
 ## Credits and license
 
-The code uses the [MIT license](LICENSE). The demo backdrops were generated with ImageGen, and the prompts are in the [backdrop notes](docs/backdrops.md). Geist is bundled under the [SIL Open Font License](app/assets/geist-OFL.txt). This project is not affiliated with Marvel.
+The code uses the [MIT license](LICENSE). The demo backdrops were generated with ImageGen, and the prompts are in the [backdrop notes](docs/backdrops.md). Geist and IBM Plex Mono are bundled under the SIL Open Font License ([Geist](app/assets/geist-OFL.txt), [IBM Plex Mono](app/assets/ibm-plex-mono-OFL.txt)). This project is not affiliated with Marvel.
