@@ -330,6 +330,7 @@
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.25fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.1fr) minmax(0, 1.45fr);
   grid-gap: 0 20px;
   align-items: center;
+  align-content: center;
   border-top: 1px solid var(--studio-rule);
 }
 
