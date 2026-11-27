@@ -1,7 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
+// Files in JARVIS_OVERLAY are served in place of the same paths in app/.
+const overlay = process.env.JARVIS_OVERLAY ? pathToFileURL(resolve(process.env.JARVIS_OVERLAY) + '/') : null;
 const contentTypes = {
   html: 'text/html; charset=utf-8',
   css: 'text/css; charset=utf-8',
@@ -13,6 +17,13 @@ const contentTypes = {
 };
 
 async function readPublicFile(path) {
+  if (overlay) {
+    try {
+      return await readFile(new URL(path.slice(1), overlay));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
   if (path === '/config.js') {
     try {
       return await readFile(new URL('config.local.js', root));

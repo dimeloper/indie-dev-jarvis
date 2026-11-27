@@ -1,35 +1,115 @@
 # Indie Dev Jarvis
 
-A TV dashboard for indie developers who want app metrics, a focus timer, and a skyline for video calls. It reads aggregate data from Google Sheets or a JSON feed. Claude, Grok, ChatGPT, a script, or any other writer can refresh that data.
+A TV dashboard for indie developers. It shows app metrics, a focus timer, and a skyline for video calls. The numbers come from a Google Sheet or a JSON file that Claude, ChatGPT, Grok, or a script of yours keeps up to date.
 
-- **Studio** shows MRR, DAUs, first opens, app health, and a 28-day MRR trend. A second business, featured app, and portfolio are optional.
-- **Focus** starts a 25-minute session with a 5-minute break. It alternates city and orbital backdrops and can show a short incident title.
-- **Call** shows the date, time, MRR, and DAUs over a skyline. Select Call again or press ↑ to see the next scene. The scheduled scene returns at the next switch and whenever you enter Call.
+![Studio mode with MRR, daily active users, app health, and a 28-day MRR trend](docs/images/studio.jpg)
 
-## Run the demo
+| Call | Focus |
+|---|---|
+| ![Call mode with a skyline and a metrics strip](docs/images/call.jpg) | ![Focus mode with a timer over an orbital view](docs/images/focus.jpg) |
 
-Requires Node.js 22 or later. There are no npm packages to install.
+- **Studio** shows MRR, DAUs, first opens, app health, and a 28-day MRR trend. A second business, a featured app, and a portfolio panel are optional.
+- **Focus** runs a 25-minute session followed by a 5-minute break and can show a short incident title.
+- **Call** shows the date, time, MRR, and DAUs over a skyline that changes through the day.
+
+It is plain HTML, CSS, and JavaScript with no npm packages. The display only reads data. It holds no API keys.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 22 or later.
+
+### 1. Run the demo
 
 ```sh
+git clone https://github.com/dimeloper/indie-dev-jarvis.git
+cd indie-dev-jarvis
 npm start
 ```
 
-Open [localhost:8080](http://localhost:8080). Press Enter or click the display to open the mode menu. On a keyboard or TV remote, ↑ opens Call, ← opens Focus, and → opens Studio. In Studio, ↓ opens the app activity table and advances through its pages.
+Open [localhost:8080](http://localhost:8080). You should see a skyline with a metrics strip marked **Demo**.
 
-## Connect your data
+| Key | Action |
+|---|---|
+| Enter or click | Open the mode menu |
+| → | Studio |
+| ← | Focus |
+| ↑ | Call. Press again for the next skyline |
+| ↓ | In Studio, open the app table and page through it |
+| Esc or Back | Return to Call |
 
-1. Import [Dashboard Template.xlsx](templates/Dashboard%20Template.xlsx) into Google Sheets with **File → Import → Create new spreadsheet**. Keep the tab names and column order. [Google’s import guide](https://support.google.com/docs/answer/9331167?hl=en)
-2. Connect your assistant to your sources and give it edit access to the sheet. Start with one app and one metric. Copy the [refresh prompt](docs/refresh-prompt.md) and provide the [data contract](docs/data-contract.md) and [schema](templates/schema.json). If the assistant only has read access, it can produce CSV rows for you to import.
-3. Copy `app/config.js` to `config.local.js` in the repository root. Set your display name, time zone, and optional portfolio or partner business. Set `partner: null` for one business. Set `portfolio: ''` to hide the portfolio panel.
-4. Choose a feed in `config.local.js` and reload the display.
+### 2. Show your own numbers from a file
 
-   - **Google Sheets**. On a sheet containing display-safe aggregates, choose **Anyone with the link → Viewer** and set `sheetId` to the ID between `/d/` and `/edit` in its URL. Anyone with that link can read all tabs. [Google Sheets query authorization](https://developers.google.com/chart/interactive/docs/spreadsheets#authorization)
-   - **Local JSON**. Keep the sheet restricted and have your assistant or export script write the same display-safe rows to `data.local.json`. Set `feedUrl: './data.json'` for the included server. Try it with `cp templates/feed.example.json data.local.json`. [JSON feed format](docs/data-contract.md#json-feed)
+This is the fastest way to see your data, and nothing leaves your computer.
 
-Both live feeds refresh every minute. Run the refresh prompt once and check the results, then schedule it in your assistant or job runner if it supports recurring runs. The display keeps its last successful read when a feed is temporarily unavailable.
+```sh
+cp app/config.js config.local.js
+cp templates/feed.example.json data.local.json
+```
 
-## Put it on a TV
+Edit `config.local.js`:
 
-Use a browser in fullscreen on a computer connected to the TV, or build the Samsung Tizen package. The [TV guide](docs/tv.md) covers both paths. Edit `callSchedule` in `config.local.js` to change the hours. Keep the items ordered by hour and use the existing scene names. The shipped schedule uses 06:00, 10:00, 13:00, 16:00, 20:00, and 23:00 in your configured time zone.
+```js
+studio: { name: 'Your Studio', label: 'YS' },
+partner: null,          // one business
+portfolio: '',          // hide the portfolio panel
+feedUrl: './data.json', // the server maps this to data.local.json
+```
 
-The demo backdrops were generated with ImageGen. The prompt and source guidance are in [backdrop notes](docs/backdrops.md). The code uses the [MIT license](LICENSE). Geist uses its bundled [SIL Open Font License](app/assets/geist-OFL.txt).
+Reload the page. The **Demo** mark disappears and Studio shows `Example App` with an MRR of €20. Both local files are ignored by git.
+
+Now replace the rows in `data.local.json` with your own. Each array holds rows for one tab, in the column order listed in [schema.json](templates/schema.json). The [data contract](docs/data-contract.md) explains every tab. One app with one MRR value is enough to start.
+
+### 3. Or read a Google Sheet
+
+Use a sheet if you want an assistant to update the numbers from anywhere, or if the TV runs the packaged app.
+
+1. Import [Dashboard Template.xlsx](templates/Dashboard%20Template.xlsx) with **File → Import → Upload → Create new spreadsheet**. Keep the tab names and the column order.
+2. Share it with **Anyone with the link → Viewer**. Anyone who has the link can read every tab, so keep only display-safe totals in this sheet.
+3. Copy the ID from the sheet URL, between `/d/` and `/edit`, into `config.local.js`:
+
+   ```js
+   sheetId: 'your-sheet-id',
+   feedUrl: '',
+   ```
+
+4. Type one row into the **Apps** tab and reload. The app appears in Studio within a minute.
+
+### 4. Let an assistant refresh it
+
+1. Connect your assistant to your analytics, billing, and monitoring sources, and give it edit access to the sheet.
+2. Paste the [refresh prompt](docs/refresh-prompt.md), fill in the setup lines, and attach the [data contract](docs/data-contract.md) and [schema](templates/schema.json).
+3. Run it once and check the rows it wrote.
+4. Schedule it in your assistant or job runner. The display reads the feed every minute and keeps the last good read if the feed is unavailable.
+
+An assistant with read-only access can return CSV rows for you to paste instead.
+
+### 5. Put it on a TV
+
+Open the page in a fullscreen browser on a computer connected to the TV, or build the Samsung Tizen package. The [TV guide](docs/tv.md) covers both.
+
+## Configuration
+
+`config.local.js` replaces `app/config.js`. The [configuration reference](docs/configuration.md) lists every setting, including the Call schedule, currency conversion for store proceeds, and label text. It also explains how to keep your settings and backdrops in a separate private repository.
+
+## Troubleshooting
+
+| What you see | Cause and fix |
+|---|---|
+| The **Demo** mark stays on | `sheetId` and `feedUrl` are both empty, or `config.local.js` is not in the repository root. Fix it and reload the page |
+| **Awaiting feed** and dashes everywhere | The feed has not been read yet. For a sheet, check the sharing setting and the ID. For a file, check that `data.local.json` is valid JSON and includes an `apps` array |
+| A number shows **—** | The cell is blank, or it holds text where a number is expected. MRR also shows a dash when the apps in a group use different currencies |
+| The app table says **Unverified** | `Errors checked UTC` for that app is blank or older than `healthFreshMinutes`, which defaults to 25 hours |
+| The MRR trend is empty | **Daily Trends** needs one row per app and day with `All` in the Platform column |
+| The portfolio panel is empty | `portfolio` must match the Site value, and the row needs `7` in Window days |
+| The packaged TV app shows no data | A relative `feedUrl` only works with the included server. Use a sheet or an absolute URL, as described in the [TV guide](docs/tv.md) |
+
+## Development
+
+```sh
+npm test       # checks that the display, schema, template, and example feed agree
+npm run build  # writes the web and Tizen sources to dist/
+```
+
+## Credits and license
+
+The code uses the [MIT license](LICENSE). The demo backdrops were generated with ImageGen, and the prompts are in the [backdrop notes](docs/backdrops.md). Geist is bundled under the [SIL Open Font License](app/assets/geist-OFL.txt). This project is not affiliated with Marvel.

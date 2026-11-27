@@ -23,4 +23,4 @@ Run `npm start` on the computer connected to the TV and open the dashboard in a 
 
 4. Open **Indie Dev Jarvis** from Apps. The menu works with Enter and the arrows. Up enters Call or advances its current photo. Back returns to Call from Focus or Studio.
 
-The package targets Tizen 5.0 or later. A browser is useful for checking the layout before signing. The build bundles configuration and demo assets. Live snapshots and signing credentials live outside the package.
+The package targets Tizen 5.0 or later. Before you install it for the first time, change the `tizen:application` ID and package in `config.xml` to your own. The package is 10 letters or digits and the ID starts with it. A browser is useful for checking the layout before signing. The build bundles configuration and demo assets. Live snapshots and signing credentials live outside the package.

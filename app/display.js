@@ -16,6 +16,10 @@
     { name: 'Store Proceeds', range: 'A1:H', key: 'store' }
   ];
   var cacheKey = 'jarvis-feed-v1:' + (feedUrl || sheetId);
+  var fxCurrency = /^[A-Z]{3}$/.test(settings.reportCurrency) ? settings.reportCurrency : '';
+  var fxKey = 'jarvis-fx-v1:' + fxCurrency;
+  var fx = { rates: {}, checkedAt: 0 }, lastFxAttempt = 0;
+  var freshMs = (Number(settings.healthFreshMinutes) || 1500) * 60000;
   var modes = ['Call', 'Focus', 'Studio'], mode = 'Call', selection = 0, page = -1, pageSize = 6;
   var started = Date.now(), pageSince = Date.now(), remoteMode, fetching = {}, serial = 0;
   var connected = false, incidentsOnline = demo;
@@ -36,7 +40,7 @@
   }
   function pad(n) { return ('0' + n).slice(-2); }
   function value(row, i) { return row[i] === undefined || row[i] === null || row[i] === '' ? '—' : String(row[i]); }
-  function fresh(s) { return !!s && Math.abs(Date.now() - Date.parse(s)) < 45 * 60000; }
+  function fresh(s) { return !!s && Math.abs(Date.now() - Date.parse(s)) < freshMs; }
   function cell(parent, text) { var td = document.createElement('td'); td.textContent = text; parent.appendChild(td); return td; }
   function graph(td, values) {
     var points = values.map(function(v) { return v == null || v === '' ? NaN : Number(v); });
@@ -67,7 +71,7 @@
     el('demo-indicator').hidden = !demo;
     el('overview').hidden = mode !== 'Studio' || page !== -1;
     el('studio').hidden = mode !== 'Studio' || page === -1;
-    if (mode !== 'Focus') window.studioOverview.render(state, incidentsOnline);
+    if (mode !== 'Focus') window.studioOverview.render(state, incidentsOnline, fx.rates);
     if (mode !== 'Studio' || page === -1) return;
     var apps = window.studioOverview.studioApps(state);
     var count = Math.max(1,Math.ceil(apps.length / pageSize));
@@ -171,11 +175,19 @@
       else if (window.tizen) tizen.application.getCurrentApplication().exit();
     }
   });
-  function copyRows(payload) {
+  function adapt(key, rows) {
+    if (typeof settings.mapRows !== 'function') return rows;
+    try {
+      var mapped = settings.mapRows(key, rows);
+      return Array.isArray(mapped) ? mapped : rows;
+    } catch (e) { return rows; }
+  }
+  function copyRows(payload, incoming) {
     var updated = emptyState();
     tabs.forEach(function (tab) {
       if (Array.isArray(payload[tab.key])) {
-        updated[tab.key] = payload[tab.key].filter(function (row) { return Array.isArray(row) && row[0]; });
+        var rows = payload[tab.key].filter(function (row) { return Array.isArray(row) && row[0]; });
+        updated[tab.key] = incoming ? adapt(tab.key, rows) : rows;
       }
     });
     if (typeof payload.asOf === 'string' && !isNaN(Date.parse(payload.asOf))) updated.asOf = payload.asOf;
@@ -188,6 +200,10 @@
     try {
       var previous = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (previous && Array.isArray(previous.apps)) state = copyRows(previous);
+    } catch (e) {}
+    try {
+      var savedFx = JSON.parse(localStorage.getItem(fxKey) || 'null');
+      if (savedFx && savedFx.rates && isFinite(savedFx.checkedAt)) fx = savedFx;
     } catch (e) {}
   }
   function sheetValue(cell, column) {
@@ -243,7 +259,7 @@
       connected = request.status >= 200 && request.status < 300 && payload && Array.isArray(payload.apps);
       incidentsOnline = Boolean(connected && Array.isArray(payload.incidents));
       if (connected) {
-        state = copyRows(payload);
+        state = copyRows(payload, true);
         if (!state.asOf) state.asOf = new Date().toISOString();
         remember();
       }
@@ -252,12 +268,40 @@
     request.onloadend = complete;
     request.send();
   }
+  // Daily reference rates, refreshed every six hours. Each rate is units of the quote currency per reportCurrency.
+  function syncFx() {
+    var now = Date.now();
+    if (!settings.fxConversion || !fxCurrency || demo || document.hidden) return;
+    if (now - lastFxAttempt < 300000 || now - fx.checkedAt < 21600000) return;
+    lastFxAttempt = now;
+    var from = new Date(now - 45 * 86400000).toISOString().slice(0, 10);
+    var request = new XMLHttpRequest();
+    request.open('GET', 'https://api.frankfurter.dev/v2/rates?base=' + fxCurrency + '&providers=ecb&from=' + from);
+    request.responseType = 'json';
+    request.timeout = 10000;
+    request.onload = function () {
+      if (request.status !== 200 || !Array.isArray(request.response)) return;
+      var rates = {};
+      request.response.forEach(function (row) {
+        if (row.base !== fxCurrency || !/^\d{4}-\d\d-\d\d$/.test(row.date) ||
+            !/^[A-Z]{3}$/.test(row.quote) || !isFinite(row.rate) || Number(row.rate) <= 0) return;
+        if (!rates[row.date]) rates[row.date] = {};
+        rates[row.date][row.quote] = Number(row.rate);
+      });
+      if (!Object.keys(rates).length) return;
+      fx = { rates: rates, checkedAt: now };
+      try { localStorage.setItem(fxKey, JSON.stringify(fx)); } catch (e) {}
+      render();
+    };
+    request.send();
+  }
   function sync() {
+    syncFx();
     if (feedUrl) { readSnapshot(); return; }
     if (!sheet) return;
     tabs.forEach(function (tab) {
       read(tab.name, tab.range, function (rows) {
-        state[tab.key] = rows.filter(function (row) { return Boolean(row[0]); });
+        state[tab.key] = adapt(tab.key, rows.filter(function (row) { return Boolean(row[0]); }));
         if (tab.key === 'apps') {
           state.asOf = new Date().toISOString();
           connected = true;

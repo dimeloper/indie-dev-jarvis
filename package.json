@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "A TV dashboard for indie developers, fed by a spreadsheet or JSON.",
+  "license": "MIT",
+  "repository": "github:dimeloper/indie-dev-jarvis",
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
   }
 }

@@ -140,24 +140,65 @@
     text('call-studio-daus', count(studioActive.length ? sum(studioActive, 8) : null));
     text('call-partner-daus', count(partnerActive.length ? sum(partnerActive, 8) : null));
   }
-  function renderIosProceeds(rows) {
+  function renderIosProceeds(rows, fxRates) {
     const period = storeMonth.format(new Date()).split('/');
     const prefix = period[1] + '-' + period[0];
     const reports = rows.filter(function (row) {
       return row[0] === featuredApp && row[3] === 'iOS' && dated(row[1]) && row[1].slice(0, 7) === prefix;
     });
-    const currency = settings.reportCurrency;
-    const amounts = reports.filter(function (row) { return numeric(row[5]); });
-    const comparable = amounts.length > 0 && amounts.every(function (row) { return row[4] === currency; });
-    const salesKnown = reports.length > 0 && reports.every(function (row) { return numeric(row[6]); });
+    const target = settings.reportCurrency;
+    const fxDates = Object.keys(fxRates).sort().reverse();
+    let total = 0;
+    let proceedsRows = 0;
+    let missingRate = false;
+    let converted = false;
+    const dailySales = new Map();
+    reports.forEach(function (row) {
+      const day = row[1];
+      const currency = row[4];
+      if (/^[A-Z]{3}$/.test(currency) && numeric(row[5])) {
+        const amount = Number(row[5]);
+        proceedsRows += 1;
+        if (currency === target || amount === 0) {
+          total += amount;
+        } else {
+          // Use the closest rate from the report day or the week before it.
+          const earliest = daysBefore(day, 7);
+          const rateDay = fxDates.find(function (d) {
+            return d <= day && d >= earliest && Number(fxRates[d][currency]) > 0;
+          });
+          if (rateDay) {
+            total += amount / Number(fxRates[rateDay][currency]);
+            converted = true;
+          } else missingRate = true;
+        }
+      }
+      // A row without a currency carries the day's total sales. Rows with one are per-currency parts.
+      const sales = dailySales.get(day) || { total: null, currencyRows: 0, partial: 0 };
+      if (numeric(row[6])) {
+        if (!currency) sales.total = Number(row[6]);
+        else {
+          sales.partial += Number(row[6]);
+          sales.currencyRows += 1;
+        }
+      }
+      dailySales.set(day, sales);
+    });
     const through = latestDay(reports);
-    text('featured-proceeds', money(comparable ? sum(amounts, 5) : null, currency));
-    text('featured-store-date', monthLabel.format(new Date(prefix + '-01T00:00:00Z')) + ' MTD');
-    const coverage = amounts.length && !comparable ? 'Awaiting ' + currency + ' amounts · ' :
-      salesKnown ? count(sum(reports, 6)) + ' subscription sales · ' : '';
+    text('featured-proceeds', proceedsRows && !missingRate ? money(total, target) : '—');
+    text('featured-store-date', monthLabel.format(new Date(prefix + '-01T00:00:00Z')) + ' MTD' +
+      (converted && !missingRate ? ' · est.' : ''));
+    const completeSales = reports.length > 0 && Array.from(dailySales.values()).every(function (day) {
+      return day.total !== null || day.currencyRows > 0;
+    });
+    const sales = Array.from(dailySales.values()).reduce(function (sum, day) {
+      return sum + (day.total === null ? day.partial : day.total);
+    }, 0);
+    const coverage = missingRate ? 'Awaiting ' + target + (settings.fxConversion ? ' rates · ' : ' amounts · ') :
+      completeSales ? count(sales) + ' subscription sales · ' : '';
     text('featured-store-coverage', through ? coverage + 'Through ' + dayLabel(through) : 'Awaiting this month’s report');
   }
-  function renderFeaturedApp(state, products) {
+  function renderFeaturedApp(state, products, fxRates) {
     if (!featuredApp) return;
     const app = state.apps.find(function (row) { return row[0] === featuredApp; }) || [];
     const product = products.find(function (row) { return row[0] === featuredApp; }) || [];
@@ -169,12 +210,12 @@
     text('featured-version-share', percent(product[34]));
     text('featured-subs', count(product[17]));
     text('featured-success-rate', percent(product[22]));
-    renderIosProceeds(state.store || []);
+    renderIosProceeds(state.store || [], fxRates);
   }
-  function render(state, incidentsOnline) {
+  function render(state, incidentsOnline, fxRates) {
     const allProducts = state.products || [];
     const daily = (state.daily || []).filter(function (row) { return row[2] === 'All'; });
-    renderFeaturedApp(state, allProducts);
+    renderFeaturedApp(state, allProducts, fxRates || {});
 
     const apps = studioApps(state);
     const studioKeys = new Set(apps.map(function (row) { return row[0]; }));
@@ -243,7 +284,11 @@
   text('display-title', settings.title);
   text('studio-name', studio.name);
   text('table-studio-name', studio.name);
+  const labels = settings.labels || {};
   text('primary-mrr-label', studio.label + ' MRR');
+  text('mrr-trend-label', studio.label + ' MRR · 28 DAYS');
+  text('open-issues-label', labels.openIssues || 'Open issues');
+  text('featured-success-label', labels.featuredSuccess || 'Success rate · 7d');
   text('third-dial-label', partner ? partner.label + ' MRR' : 'Paid subscriptions');
   text('partner-name', partner ? partner.name : '');
   text('featured-app', featuredApp || '');
