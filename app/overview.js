@@ -69,13 +69,30 @@
   // Apps named in hideApps are dropped from every tab before anything is counted or drawn.
   const hiddenApps = new Set((Array.isArray(settings.hideApps) ? settings.hideApps : []).map(String));
   const appColumn = { apps: 0, products: 0, daily: 0, incidents: 1, store: 0 };
+  // An app is idle when its Apps row has no numbers and nothing else reports for it.
+  function idleApps(state) {
+    const reporting = new Set();
+    (state.products || []).forEach(function (row) {
+      if (numeric(row[3]) || numeric(row[12])) reporting.add(String(row[0]));
+    });
+    (state.incidents || []).forEach(function (row) { if (row[0] && !row[4]) reporting.add(String(row[1])); });
+    const idle = new Set();
+    (state.apps || []).forEach(function (row) {
+      if (!row.slice(2, 10).some(numeric) && !reporting.has(String(row[0]))) idle.add(String(row[0]));
+    });
+    return idle;
+  }
   function visible(state) {
-    if (!hiddenApps.size) return state;
+    const idle = settings.hideIdleApps ? idleApps(state) : hiddenApps;
+    if (!hiddenApps.size && !idle.size) return state;
     const shown = {};
     Object.keys(state).forEach(function (key) {
       const column = appColumn[key];
       shown[key] = column === undefined || !Array.isArray(state[key]) ? state[key]
-        : state[key].filter(function (row) { return !hiddenApps.has(String(row[column])); });
+        : state[key].filter(function (row) {
+          const name = String(row[column]);
+          return !hiddenApps.has(name) && !idle.has(name);
+        });
     });
     return shown;
   }

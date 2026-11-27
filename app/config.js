@@ -14,6 +14,8 @@ window.jarvisConfig = {
   fxConversion: false,
   // App names to leave out of every view and total, exactly as written in the feed.
   hideApps: [],
+  // Leave out apps that have no numbers yet. They appear on their own once the feed has data for them.
+  hideIdleApps: false,
   // Seconds Studio shows each page before moving on: overview, then app activity. 0 keeps the page you chose.
   studioRotateSeconds: 0,
   labels: { openIssues: 'Open issues', featuredSuccess: 'Success rate · 7d' },
