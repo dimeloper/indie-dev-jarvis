@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://indie-dev-jarvis.local/display" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="IndieJarv1.Jarvis" package="IndieJarv1" required_version="5.0"/>
+  <name>Indie Dev Jarvis</name>
+  <author>DK Digital Studios (Dimitrios Kyriakakis)</author>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <access origin="https://docs.google.com" subdomains="true"/>
+  <access origin="https://googleusercontent.com" subdomains="true"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

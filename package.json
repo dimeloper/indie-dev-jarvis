@@ -1,0 +1,11 @@
+{
+  "name": "indie-dev-jarvis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A TV dashboard for indie developers, fed by a spreadsheet or JSON.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}

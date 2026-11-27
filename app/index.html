@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Indie Dev Jarvis</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="display.css"><link rel="stylesheet" href="overview.css"></head>
+<body data-mode="Call">
+<div id="sky" class="backdrop"></div><div id="orbit" class="backdrop"></div>
+<div id="call-scenes" aria-hidden="true">
+  <div class="call-scene dawn"></div>
+  <div class="call-scene morning"></div>
+  <div class="call-scene afternoon"></div>
+  <div class="call-scene dusk"></div>
+  <div class="call-scene skyline"></div>
+  <div class="call-scene night"></div>
+</div>
+<div id="shade"></div>
+<div id="studio-command">
+  <main id="overview" class="console" hidden>
+    <header class="mast">
+      <div class="identity"><span class="mark" aria-hidden="true">+</span><div><strong id="display-title">Indie Dev Jarvis</strong><small id="studio-name">Indie Studio</small></div></div>
+      <time class="stamp"><small id="studio-date"></small><strong id="studio-time"></strong></time>
+    </header>
+    <div class="systems">
+      <div class="rail">
+        <section class="panel">
+          <h3>Production health</h3>
+          <div class="status"><span></span><b id="health-status"></b></div>
+          <dl><div><dt>Open issues</dt><dd id="open-errors">—</dd></div><div><dt>Reporting apps</dt><dd id="error-coverage">—</dd></div></dl>
+          <small id="crash-coverage"></small>
+        </section>
+        <section class="panel telemetry">
+          <h3>App telemetry</h3>
+          <div class="pair"><small>Daily active users</small><small id="overview-day"></small></div>
+          <div class="meters" id="dau-meters"></div>
+          <footer class="acquisition"><div><span id="overview-incident"></span><small id="incident-coverage"></small></div></footer>
+        </section>
+      </div>
+      <div class="middle">
+        <section class="panel center">
+          <h3>Studio telemetry</h3>
+          <dl class="dials">
+            <div class="dial"><dt id="primary-mrr-label">MRR</dt><dd id="overview-mrr">—</dd><small id="mrr-coverage"></small></div>
+            <div class="dial"><dt>DAUs</dt><dd id="overview-daus">—</dd><small id="dau-summary"></small></div>
+            <div class="dial"><dt id="third-dial-label">Partner MRR</dt><dd id="third-dial-value">—</dd><small id="third-dial-coverage"></small></div>
+            <div class="dial"><dt>FIRST OPENS</dt><dd id="opens-total">—</dd><small id="opens-coverage"></small></div>
+          </dl>
+          <div class="mrr-trend">
+            <div class="series" id="mrr-series" role="img" aria-label="28-day MRR history"></div>
+            <div class="pair"><small id="mrr-start"></small><small>MRR · 28 DAYS</small><small id="mrr-end"></small></div>
+          </div>
+        </section>
+      </div>
+      <div class="rail detail-rail">
+        <section class="panel featured-panel">
+          <h3 id="partner-name">Featured app</h3>
+          <div class="site"><span id="featured-app"></span> <small id="featured-day"></small></div>
+          <dl class="ai-metrics">
+            <div><dt>DAUs</dt><dd id="featured-daus">—</dd></div>
+            <div><dt>App opens</dt><dd id="featured-opens">—</dd></div>
+            <div><dt>Landing visitors</dt><dd id="featured-visitors">—</dd></div>
+            <div><dt id="featured-version-label">Latest version</dt><dd id="featured-version-share">—</dd></div>
+            <div><dt>Active subscriptions</dt><dd id="featured-subs">—</dd></div>
+            <div><dt>Success rate · 7d</dt><dd id="featured-success-rate">—</dd></div>
+          </dl>
+          <div class="store-summary">
+            <div class="pair"><span>iOS proceeds</span><small id="featured-store-date"></small></div>
+            <strong id="featured-proceeds" class="store-amount">—</strong>
+            <small id="featured-store-coverage"></small>
+          </div>
+        </section>
+        <section class="panel portfolio-panel">
+          <h3>Portfolio signal</h3>
+          <div class="site"><span id="portfolio-name"></span> <small>7 DAYS</small></div>
+          <dl><div><dt>Hire / contact clicks</dt><dd id="portfolio-clicks">—</dd></div><div><dt>Unique visitors</dt><dd id="portfolio-visitors">—</dd></div></dl>
+          <p id="portfolio-source"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div class="strip" id="call-strip">
+    <span id="demo-indicator" hidden>Demo</span>
+    <time class="call-clock"><span id="call-date"></span><span id="call-time"></span></time>
+    <span class="call-group">
+      <span class="call-group-label">MRR</span>
+      <span><span class="call-company primary-label">ST</span> <b id="call-studio-mrr">—</b></span>
+      <span class="partner-only"><span class="call-company partner-label">SP</span> <b id="call-partner-mrr">—</b></span>
+    </span>
+    <span class="call-group">
+      <span class="call-group-label">DAUs</span>
+      <span><span class="call-company primary-label">ST</span> <b id="call-studio-daus">—</b></span>
+      <span class="partner-only"><span class="call-company partner-label">SP</span> <b id="call-partner-daus">—</b></span>
+    </span>
+  </div>
+</div>
+<main id="focus" hidden><div class="eyebrow"><i></i><span id="phase"></span></div><div id="timer"></div><div class="progress"><b id="elapsed"></b></div></main>
+<main id="studio" hidden><header><div><div class="eyebrow"><i></i><span id="table-studio-name">Indie Studio</span></div><h1>App activity</h1></div><aside><time id="clock"></time><small id="sync"></small></aside></header>
+<table><thead><tr><th>Application</th><th>Daily users</th><th>Last 7 days</th><th>Paid subs</th><th>Production</th></tr></thead><tbody id="rows"></tbody></table>
+<footer><span id="dates"></span><span id="pages"></span></footer></main>
+<div id="incident" hidden></div>
+<nav id="menu" aria-label="Display mode" hidden><button>Call</button><button>Focus</button><button>Studio</button></nav>
+<script src="config.js"></script><script src="demo.js"></script><script src="overview.js"></script><script src="display.js"></script></body></html>

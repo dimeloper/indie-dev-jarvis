@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "tabs": [
+    {
+      "sheet": "Apps",
+      "feedKey": "apps",
+      "key": ["App"],
+      "columns": [
+        "App", "Week ending", "DAU D-6", "DAU D-5", "DAU D-4", "DAU D-3", "DAU D-2", "DAU D-1", "DAU D",
+        "Paid subscriptions", "Analytics synced UTC", "Billing synced UTC", "Errors checked UTC"
+      ]
+    },
+    {
+      "sheet": "Incidents",
+      "feedKey": "incidents",
+      "key": ["Incident ID"],
+      "columns": ["Incident ID", "App", "Display title", "Opened UTC", "Resolved UTC"]
+    },
+    {
+      "sheet": "Product Metrics",
+      "feedKey": "products",
+      "key": ["App"],
+      "columns": [
+        "App", "Report date", "As of UTC", "MRR", "MRR currency", "MRR 28d ago", "New trials 7d",
+        "Trial-to-paid rate 7d", "Cancellations 7d", "First opens 7d", "Day 1 retention", "Day 7 retention",
+        "Open issues", "Crash-free session rate", "New errors 24h", "Current release", "Current release errors",
+        "Active paid subscriptions", "Weekly active users", "Monthly active users", "Active trials",
+        "Daily revenue", "Success rate 7d", "API error rate", "Slow requests", "iOS DAU", "Android DAU",
+        "Web DAU", "Analytics source", "Billing source", "Monitoring source", "Company",
+        "Landing visitors", "App opens", "Latest version share", "Latest version"
+      ]
+    },
+    {
+      "sheet": "Daily Trends",
+      "feedKey": "daily",
+      "key": ["App", "Date", "Platform"],
+      "columns": [
+        "App", "Date", "Platform", "DAU", "New users", "First opens", "MRR", "MRR currency",
+        "New trials", "Active paid subscriptions", "Daily revenue", "Revenue currency", "Revenue source"
+      ]
+    },
+    {
+      "sheet": "Portfolio",
+      "feedKey": "portfolio",
+      "key": ["Site", "Window days"],
+      "columns": [
+        "Site", "Through date", "Window days", "Unique visitors", "Contact clicks", "GitHub outbound clicks",
+        "Product outbound clicks", "Newsletter sign-ups", "Bounce rate", "Average visit seconds", "As of UTC"
+      ]
+    },
+    {
+      "sheet": "Portfolio Breakdowns",
+      "feedKey": "breakdowns",
+      "key": ["Site", "Through date", "Dimension", "Rank"],
+      "columns": ["Site", "Through date", "Dimension", "Rank", "Label", "Visitors", "Window days"]
+    },
+    {
+      "sheet": "Store Proceeds",
+      "feedKey": "store",
+      "key": ["App", "Report date", "Platform", "Reporting currency"],
+      "columns": [
+        "App", "Report date", "Store", "Platform", "Reporting currency", "Net proceeds",
+        "Subscription sales", "As of UTC"
+      ]
+    },
+    {
+      "sheet": "Remote",
+      "key": [],
+      "columns": ["Mode", "Command ID"]
+    }
+  ]
+}

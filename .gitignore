@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+dist/
+packages/
+config.local.js
+data.local.json
+.env*
+*.wgt
+*.p12
+*.pfx
+*.pem
+*.key

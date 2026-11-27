@@ -1,0 +1,61 @@
+(function () {
+  'use strict';
+
+  function day(offset) {
+    return new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
+  }
+
+  var today = day(0);
+  var updated = new Date().toISOString();
+  var apps = [
+    ['Pocket Trails', today, 84, 93, 91, 109, 104, 113, 128, 38, updated, updated, updated],
+    ['Paper Plan', today, 38, 42, 41, 38, 51, 55, 54, 14, updated, updated, updated],
+    ['Orbit Notes', today, 67, 62, 64, 68, 71, 79, 82, 22, updated, updated, updated]
+  ];
+
+  function product(name, mrr, errors, subscriptions, company) {
+    var row = Array(36).fill(null);
+    row[0] = name;
+    row[1] = today;
+    row[3] = mrr;
+    row[4] = 'EUR';
+    row[12] = errors;
+    row[13] = 0.996;
+    row[17] = subscriptions;
+    row[31] = company;
+    return row;
+  }
+
+  var partner = product('Orbit Notes', 64, 0, 22, 'Side Projects');
+  partner[32] = 31;
+  partner[33] = 92;
+  partner[34] = 0.8;
+  partner[35] = '2.4.0';
+
+  var daily = [];
+  for (var offset = 27; offset >= 0; offset--) {
+    daily.push(['Pocket Trails', day(offset), 'All', 128 - offset * 2, null, 15, 129 - offset, 'EUR']);
+    daily.push(['Paper Plan', day(offset), 'All', 54 - offset, null, 7, 47 - offset / 2, 'EUR']);
+  }
+
+  var storeDay = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  var parts = {};
+  storeDay.forEach(function (part) { parts[part.type] = part.value; });
+
+  window.jarvisDemo = {
+    asOf: updated,
+    apps: apps,
+    products: [
+      product('Pocket Trails', 129, 1, 38, 'Indie Studio'),
+      product('Paper Plan', 47, 0, 14, 'Indie Studio'),
+      partner
+    ],
+    daily: daily,
+    incidents: [['demo-issue-1', 'Pocket Trails', 'Example sync delay', updated, null]],
+    portfolio: [['studio.example', today, 7, 314, 12]],
+    breakdowns: [['studio.example', today, 'traffic_source', 1, 'Search', 124]],
+    store: [['Orbit Notes', parts.year + '-' + parts.month + '-' + parts.day, 'App Store', 'iOS', 'EUR', 18.6, 6]]
+  };
+}());

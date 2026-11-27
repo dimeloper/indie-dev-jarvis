@@ -1,0 +1,502 @@
+:root {
+  --studio-black: #000;
+  --studio-panel: #090807;
+  --studio-text: #efe5dd;
+  --studio-muted: #bfaa9d;
+  --studio-accent: #ff7628;
+  --studio-glow-text: #ff9f69;
+  --studio-border: #582a17;
+  --studio-rule: #422315;
+  --studio-bar: #b94c20;
+  --studio-gutter: 12px;
+}
+
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+  src: url("assets/geist.woff2") format("woff2");
+}
+#studio-command .console {
+  height:100%;
+  background:var(--studio-black);
+  color:var(--studio-text);
+  font:normal 14px/1.35 Arial,sans-serif;
+  padding:26px 30px;
+  min-height:510px;
+  position:relative;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+
+}
+#studio-command .mast {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:13px;
+  border-bottom:1px solid var(--studio-rule);
+  margin:0 0 13px
+}
+#studio-command .identity {
+  display:flex;
+  align-items:center
+}
+#studio-command .identity strong,#studio-command .stamp strong,#studio-command .status {
+  display:block;
+  color:var(--studio-accent);
+  font:500 14px/1.35 "IBM Plex Mono",monospace;
+  letter-spacing:.13em
+}
+#studio-command .console small,#studio-command dt {
+  font-size:11px;
+  color:var(--studio-muted)
+}
+#studio-command .mast small {
+  display:block;
+  letter-spacing:.1em
+}
+#studio-command .stamp {
+  text-align:right;
+  text-transform:uppercase
+}
+#studio-command .stamp strong {
+  font-size:22px;
+  font-variant-numeric:tabular-nums
+}
+#studio-command .mark {
+  color:var(--studio-accent);
+  border:1px solid #a4451b;
+  border-radius:50%;
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  width:31px;
+  height:31px;
+  font:500 23px/1 monospace;
+  box-shadow:0 0 17px #ff681e44
+}
+#studio-command .systems {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);
+  grid-gap:var(--studio-gutter);
+  flex:1
+}
+#studio-command .rail,#studio-command .middle {
+  display:grid;
+  grid-gap:var(--studio-gutter);
+  min-height:0
+}
+#studio-command .rail {
+  grid-template-rows:auto minmax(0,1fr)
+}
+#studio-command .middle {
+  grid-template-rows:minmax(0,1fr)
+}
+#studio-command .panel {
+  border:1px solid var(--studio-border);
+  border-radius:7px;
+  background:var(--studio-panel);
+  padding:12px;
+  min-width:0
+}
+#studio-command h3 {
+  margin:0 0 12px;
+  border-bottom:1px solid var(--studio-rule);
+  padding-bottom:7px;
+  color:var(--studio-accent);
+  font:500 11px/1.4 "IBM Plex Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.12em
+}
+#studio-command .status {
+  color:#ffc18e;
+  font-size:11px;
+  letter-spacing:.06em
+}
+#studio-command .status span {
+  display:inline-block;
+  background:#ffc18e;
+  border-radius:50%;
+  width:6px;
+  height:6px;
+  margin-right:5px;
+  box-shadow:0 0 10px #ffb66f55
+}
+#studio-command dl {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-gap:7px;
+  margin:9px 0 6px
+}
+#studio-command dl div {
+  border:1px solid var(--studio-rule);
+  padding:6px;
+  min-width:0
+}
+#studio-command dd,#studio-command .site {
+  margin:1px 0;
+  color:var(--studio-glow-text);
+  font:500 17px/1.25 "IBM Plex Mono",monospace
+}
+#studio-command .pair,#studio-command .site {
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+#studio-command .site {
+  font-size:14px
+}
+#studio-command .meters > div {
+  display:grid;
+  grid-template-columns:1fr auto;
+  grid-gap:3px 6px;
+  margin:8px 0;
+  font-size:12px
+}
+#studio-command .telemetry b {
+  color:var(--studio-glow-text);
+  font:500 12px "IBM Plex Mono",monospace
+}
+#studio-command .telemetry i {
+  grid-column:1/-1;
+  height:3px;
+  background:linear-gradient(to right,var(--studio-bar) var(--bar),#27160d var(--bar))
+}
+#studio-command .telemetry {
+  display:flex;
+  flex-direction:column
+}
+#studio-command #dau-meters {
+  padding-bottom:10px
+}
+#studio-command .acquisition {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid var(--studio-rule);
+  margin-top:auto;
+  padding-top:8px
+}
+#studio-command .acquisition span,#studio-command .acquisition small {
+  display:block
+}
+#studio-command .acquisition span {
+  font-size:12px;
+  color:var(--studio-text)
+}
+#studio-command .center {
+  min-height:306px;
+  display:flex;
+  flex-direction:column
+}
+#studio-command .series {
+  display:grid;
+  grid-template-columns:repeat(28,1fr);
+  align-items:end;
+  grid-gap:2px;
+  height:32px;
+  border-bottom:1px solid var(--studio-rule);
+  margin:7px 0 4px
+}
+#studio-command .series i {
+  background:var(--studio-bar);
+  height:var(--height)
+}
+#studio-command .series i:last-child {
+  background:var(--studio-accent)
+}
+#studio-command p {
+  margin:0 0 4px;
+  font-size:13px
+}
+#studio-command .strip {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  align-items:baseline;
+  padding:10px 4%;
+  background:var(--studio-black);
+  border-top:1px solid #883d19;
+  box-sizing:border-box;
+  font:450 14px/1.25 Geist,Arial,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+#studio-command .strip b {
+  color:var(--studio-accent);
+  font-size:16px;
+  font-weight:600
+}
+#studio-command .call-clock {
+  display:inline-flex;
+  align-items:baseline;
+  white-space:nowrap;
+  color:var(--studio-glow-text);
+  font-weight:500
+}
+#studio-command .call-clock span {
+  color:inherit;
+  font:inherit
+}
+#studio-command .call-group {
+  display:inline-flex;
+  align-items:baseline;
+  white-space:nowrap;
+  border-left:1px solid var(--studio-rule);
+  margin-left:18px;
+  padding-left:18px
+}
+
+#studio-command .call-group > span + span {
+  margin-left:12px
+}
+
+#studio-command .call-group-label {
+  color:var(--studio-text);
+  font-weight:600
+}
+
+#studio-command .call-company {
+  color:var(--studio-muted);
+  font-size:12px;
+  font-weight:500
+}
+
+#studio-command {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 576px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+#studio-command .systems {
+  min-height: 0;
+}
+
+#studio-command .mark {
+  margin-right: 11px;
+}
+
+#studio-command .status b {
+  font: inherit;
+}
+
+#studio-command .status.complete,
+#studio-command .status.complete b {
+  color: #abdebd;
+}
+
+#studio-command .status.complete span {
+  background: #83dba6;
+}
+
+#studio-command .call-clock span + span {
+  margin-left: 9px;
+}
+
+#studio-command .series .missing {
+  background: transparent;
+}
+
+#studio {
+  color: var(--studio-text);
+}
+
+#studio .eyebrow,
+#studio #clock,
+#studio th {
+  color: var(--studio-accent);
+}
+
+#studio .eyebrow i {
+  background: var(--studio-accent);
+}
+
+#studio #sync,
+#studio footer,
+#studio td:last-child {
+  color: var(--studio-muted);
+}
+
+#studio td,
+#studio footer {
+  border-color: var(--studio-border);
+}
+
+#studio td.alert {
+  color: var(--studio-glow-text);
+}
+
+body:not([data-mode=Focus]) #menu {
+  background: var(--studio-black);
+  border-color: var(--studio-border);
+}
+
+body:not([data-mode=Focus]) #menu button {
+  color: var(--studio-text);
+}
+
+body:not([data-mode=Focus]) #menu button.selected,
+body:not([data-mode=Focus]) #menu button:focus {
+  background: var(--studio-accent);
+  color: var(--studio-black);
+}
+
+#studio-command .dials {
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-gap: 12px 16px;
+  margin: 0;
+  min-height: 0;
+}
+
+#studio-command .dials .dial {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 134px;
+  height: 134px;
+  border-radius: 50%;
+  padding: 12px 6px;
+  border: 1px solid #ad5326;
+  box-shadow: 0 0 0 5px #6c341c33, inset 0 0 18px #f06f2b20;
+  background: radial-gradient(circle, #40200e, #1b0e08 65%, #110905);
+  text-align: center;
+}
+
+#studio-command .dial::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  bottom: -5px;
+  left: -5px;
+  border: 1px solid #6d33184d;
+  border-top-color: #ff874b;
+  border-radius: 50%;
+  animation: studio-dial-sweep 19s linear infinite;
+  pointer-events: none;
+}
+
+#studio-command .dial:nth-child(2n)::after {
+  animation-direction: reverse;
+  animation-delay: -7s;
+}
+
+@keyframes studio-dial-sweep {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studio-command .dial::after { animation: none; }
+}
+
+#studio-command .dial dt {
+  color: var(--studio-text);
+  letter-spacing: .09em;
+  max-width: 113px;
+}
+
+#studio-command .dial dd {
+  font: 500 27px/1.1 "IBM Plex Mono", monospace;
+  color: var(--studio-glow-text);
+  text-shadow: 0 0 9px #ff661e65;
+  margin: 6px 0;
+}
+
+#studio-command .dial small {
+  font-size: 10px;
+  max-width: 112px;
+}
+
+#studio-command .mrr-trend {
+  margin-top: 11px;
+}
+
+#studio-command .featured-panel {
+  border-color: #7a3c24;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+#studio-command .featured-panel h3,
+#studio-command .portfolio-panel h3 {
+  margin-bottom: 6px;
+}
+
+#studio-command .featured-panel .site {
+  font-size: 13px;
+  color: var(--studio-text);
+}
+
+#studio-command .featured-panel .site small {
+  white-space: nowrap;
+  margin-left: 3px;
+}
+
+#studio-command .ai-metrics {
+  grid-gap: 6px;
+  margin: 6px 0;
+}
+
+#studio-command .ai-metrics div {
+  padding: 3px 6px;
+}
+
+#studio-command .ai-metrics dd {
+  font-size: 15px;
+  margin: 0;
+}
+
+#studio-command .store-summary {
+  padding-top: 5px;
+  border-top: 1px solid var(--studio-rule);
+}
+
+#studio-command .store-amount {
+  display: block;
+  margin: 3px 0 2px;
+  color: var(--studio-glow-text);
+  font: 500 19px/1.2 "IBM Plex Mono", monospace;
+}
+
+#studio-command .store-summary > small {
+  display: block;
+  line-height: 1.2;
+}
+
+#studio-command .portfolio-panel p {
+  margin-top: 3px;
+  color: var(--studio-muted);
+  font-size: 11px;
+}
+
+#studio-command .portfolio-panel dl {
+  margin: 6px 0;
+}
+
+#studio-command .portfolio-panel dd {
+  font-size: 15px;
+}
+
+#studio-command.compact .systems {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);
+}
+
+#demo-indicator {
+  color: var(--studio-muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
