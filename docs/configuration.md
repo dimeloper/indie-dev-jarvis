@@ -8,7 +8,7 @@ Copy `app/config.js` to `config.local.js` in the repository root and edit the co
 | `studio` | `{ name, label }` | Your business. The label is a short tag such as `ST`, used on the MRR dial and the Call strip |
 | `partner` | `{ name, label, featuredApp }` | An optional second business. Apps whose `Company` equals `name` are counted separately. `featuredApp` gets its own panel. Set `partner: null` for one business |
 | `portfolio` | `'studio.example'` | The Site value of your portfolio rows. Set `''` to hide the panel |
-| `timeZone` | Browser time zone | IANA zone for the clock and the Call schedule |
+| `timeZone` | Browser time zone | IANA zone for every displayed time and the Call schedule |
 | `storeTimeZone` | `'America/Los_Angeles'` | Zone that decides which month counts as month to date for store proceeds |
 | `reportCurrency` | `'EUR'` | ISO 4217 code used to show store proceeds |
 | `sheetId` | `''` | ID of a link-shared Google Sheet |

@@ -34,9 +34,16 @@
     return empty;
   }
   function el(id) { return document.getElementById(id); }
+  // Times follow the configured zone, not the device's: a TV is often set to another one.
+  var clockFormat;
+  try {
+    clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: settings.timeZone, hour: '2-digit', minute: '2-digit', hour12: false });
+  } catch (error) {
+    clockFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
   function timeLabel(iso) {
     var d = new Date(iso);
-    return isNaN(d.getTime()) ? 'unknown' : d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    return isNaN(d.getTime()) ? 'unknown' : clockFormat.format(d);
   }
   function pad(n) { return ('0' + n).slice(-2); }
   function value(row, i) { return row[i] === undefined || row[i] === null || row[i] === '' ? '—' : String(row[i]); }
