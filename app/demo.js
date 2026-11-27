@@ -10,6 +10,9 @@
   var apps = [
     ['Pocket Trails', today, 84, 93, 91, 109, 104, 113, 128, 38, updated, updated, updated],
     ['Paper Plan', today, 38, 42, 41, 38, 51, 55, 54, 14, updated, updated, updated],
+    ['Tide Table', today, 31, 29, 33, 30, 27, 26, 24, 6, updated, updated, updated],
+    ['Lumen Log', today, 9, 12, 11, 14, 13, 17, 19, 3, updated, updated, updated],
+    ['Field Kit', today],
     ['Orbit Notes', today, 67, 62, 64, 68, 71, 79, 82, 22, updated, updated, updated]
   ];
 
@@ -36,6 +39,8 @@
   for (var offset = 27; offset >= 0; offset--) {
     daily.push(['Pocket Trails', day(offset), 'All', 128 - offset * 2, null, 15, 129 - offset, 'EUR']);
     daily.push(['Paper Plan', day(offset), 'All', 54 - offset, null, 7, 47 - offset / 2, 'EUR']);
+    daily.push(['Tide Table', day(offset), 'All', 24 + Math.round(offset / 2), null, 3, 21, 'EUR']);
+    daily.push(['Lumen Log', day(offset), 'All', 19 - Math.round(offset / 2), null, 5, Math.max(0, 9 - offset / 3), 'EUR']);
   }
 
   var storeDay = new Intl.DateTimeFormat('en-CA', {
@@ -50,6 +55,8 @@
     products: [
       product('Pocket Trails', 129, 1, 38, 'Indie Studio'),
       product('Paper Plan', 47, 0, 14, 'Indie Studio'),
+      product('Tide Table', 21, 2, 6, 'Indie Studio'),
+      product('Lumen Log', 9, 0, 3, 'Indie Studio'),
       partner
     ],
     daily: daily,
