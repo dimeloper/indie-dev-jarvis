@@ -84,6 +84,8 @@
     text('studio-date', date);
     text('studio-time', secondFormat.format(now));
     text('call-date', date);
+    text('activity-date', date);
+    text('activity-time', secondFormat.format(now));
     text('call-time', time);
     return time;
   }
@@ -257,8 +259,9 @@
     text('mrr-coverage', details(income));
     text('overview-daus', count(dau));
     const ranked = active.slice().sort(function (a, b) { return Number(b[8]) - Number(a[8]); });
-    const preview = ranked.slice(0, 3).map(function (r) { return [r[0], Number(r[8])]; });
-    if (ranked.length > 3) preview.push(['Other reporting apps', sum(ranked.slice(3), 8)]);
+    const shown = ranked.length > 5 ? 4 : 5;
+    const preview = ranked.slice(0, shown).map(function (r) { return [r[0], Number(r[8])]; });
+    if (ranked.length > shown) preview.push(['Other reporting apps', sum(ranked.slice(shown), 8)]);
     meters('dau-meters', preview, 'Awaiting activity data');
     const appKeys = new Set(active.map(function (r) { return r[0]; }));
     const opens = studioDaily.filter(function (r) { return r[1] === day && numeric(r[5]); });
@@ -277,17 +280,176 @@
     }).sort(function (a, b) { return Number(a[3]) - Number(b[3]); }).slice(0, 3);
     text('portfolio-source', sources.length ? 'Top source · ' + sources[0][4] + ' (' + count(sources[0][5]) + ')' : '');
     text('overview-incident', open.length ? (open[0][1] + ' · ' + open[0][2]).slice(0, 120) : incidentsOnline ? 'No urgent incidents recorded' : 'Incident feed unavailable');
-    text('incident-coverage', open.length > 1 ? open.length + ' open incidents' : errors.length < apps.length ? 'Coverage incomplete' : '');
+    text('incident-coverage', open.length > 1 ? open.length + ' open incidents' : '');
+  }
+
+  // App activity: one row per reporting app, a totals row, and a single line for apps without data.
+  function activityModel(state) {
+    const products = {};
+    (state.products || []).forEach(function (row) { products[row[0]] = row; });
+    const daily = {};
+    (state.daily || []).forEach(function (row) { if (row[2] === 'All') daily[row[0] + '|' + row[1]] = row; });
+    const open = state.incidents.filter(function (row) { return row[0] && !row[4]; });
+    const reporting = [], idle = [];
+    studioApps(state).forEach(function (row) {
+      const product = products[row[0]] || [];
+      const series = row.slice(2, 9).map(function (v) { return numeric(v) ? Number(v) : NaN; });
+      while (series.length < 7) series.push(NaN);
+      const today = dated(row[1]) ? daily[row[0] + '|' + row[1]] || [] : [];
+      const before = dated(row[1]) ? daily[row[0] + '|' + daysBefore(row[1], 7)] || [] : [];
+      const item = {
+        name: row[0],
+        day: row[1],
+        dau: numeric(row[8]) ? Number(row[8]) : null,
+        series: series,
+        previous: numeric(before[3]) && Number(before[3]) > 0 ? Number(before[3]) : null,
+        opens: numeric(today[5]) ? Number(today[5]) : null,
+        subs: numeric(row[9]) ? Number(row[9]) : null,
+        mrr: numeric(product[3]) && /^[A-Z]{3}$/.test(product[4]) ? Number(product[3]) : null,
+        currency: product[4],
+        issues: numeric(product[12]) ? Number(product[12]) : null,
+        incident: (open.filter(function (i) { return i[1] === row[0]; })[0] || [])[2] || ''
+      };
+      const hasData = series.some(isFinite) || item.subs !== null || item.mrr !== null || item.issues !== null || item.incident;
+      (hasData ? reporting : idle).push(item);
+    });
+    reporting.sort(function (a, b) {
+      return (b.dau === null ? -1 : b.dau) - (a.dau === null ? -1 : a.dau) || String(a.name).localeCompare(String(b.name));
+    });
+    return { reporting: reporting, idle: idle };
+  }
+  function activityPages(state, pageSize) {
+    return Math.max(1, Math.ceil(activityModel(state).reporting.length / pageSize));
+  }
+  function sparkline(parent, series) {
+    const points = series.filter(isFinite);
+    if (!points.length) { parent.appendChild(document.createElement('small')).textContent = '—'; return; }
+    const canvas = parent.appendChild(document.createElement('canvas'));
+    const width = canvas.width = 600, height = canvas.height = 102;
+    const ctx = canvas.getContext('2d');
+    const palette = getComputedStyle(document.documentElement);
+    const min = Math.min.apply(null, points), max = Math.max.apply(null, points);
+    const x = function (i) { return 9 + i * (width - 18) / (series.length - 1); };
+    const y = function (v) { return max === min ? height / 2 : height - 12 - (v - min) / (max - min) * (height - 24); };
+    const runs = [];
+    series.forEach(function (v, i) {
+      if (!isFinite(v)) return;
+      const last = runs[runs.length - 1];
+      if (last && last[last.length - 1] === i - 1) last.push(i); else runs.push([i]);
+    });
+    ctx.lineJoin = ctx.lineCap = 'round';
+    runs.forEach(function (run) {
+      ctx.beginPath();
+      run.forEach(function (i, n) { if (n) ctx.lineTo(x(i), y(series[i])); else ctx.moveTo(x(i), y(series[i])); });
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = palette.getPropertyValue('--studio-accent').trim();
+      ctx.stroke();
+      ctx.lineTo(x(run[run.length - 1]), height);
+      ctx.lineTo(x(run[0]), height);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,118,40,.13)';
+      ctx.fill();
+    });
+    let end = series.length - 1;
+    while (!isFinite(series[end])) end--;
+    ctx.beginPath();
+    ctx.arc(x(end), y(series[end]), 8, 0, Math.PI * 2);
+    ctx.fillStyle = palette.getPropertyValue('--studio-glow-text').trim();
+    ctx.fill();
+  }
+  function activityCell(row, value, note, tone) {
+    const cell = row.appendChild(document.createElement('div'));
+    const number = cell.appendChild(document.createElement('b'));
+    number.textContent = value;
+    if (tone) number.className = tone;
+    if (note) {
+      const small = cell.appendChild(document.createElement('small'));
+      small.textContent = note[0];
+      if (note[1]) small.className = note[1];
+    }
+    return cell;
+  }
+  function activityRow(parent, item, peak) {
+    const row = parent.appendChild(document.createElement('div'));
+    row.className = 'activity-row';
+    const app = activityCell(row, item.name, item.incident ? [item.incident, 'alert'] : null);
+    app.className = 'app';
+    if (peak !== null) {
+      const bar = app.insertBefore(document.createElement('i'), app.childNodes[1] || null);
+      bar.style.setProperty('--bar', (item.dau ? item.dau * 100 / peak : 0) + '%');
+    }
+    let change = null;
+    if (item.dau !== null && item.previous) {
+      const delta = Math.round((item.dau - item.previous) * 100 / item.previous);
+      change = [(delta >= 0 ? '+' : '−') + Math.abs(delta) + '% vs last week', delta > 0 ? 'up' : delta < 0 ? 'down' : ''];
+    }
+    activityCell(row, count(item.dau), change);
+    sparkline(row.appendChild(document.createElement('div')), item.series);
+    activityCell(row, count(item.opens));
+    activityCell(row, count(item.subs));
+    activityCell(row, money(item.mrr, item.currency));
+    activityCell(row, count(item.issues), null, item.incident ? 'alert' : '');
+    return row;
+  }
+  function renderActivity(state, page, pageSize, syncLabel) {
+    const model = activityModel(state);
+    const rows = el('activity-rows');
+    const total = el('activity-total');
+    rows.textContent = '';
+    total.textContent = '';
+    const all = model.reporting;
+    const pages = Math.max(1, Math.ceil(all.length / pageSize));
+    const peak = Math.max.apply(null, [1].concat(all.map(function (item) { return item.dau || 0; })));
+    all.slice(page * pageSize, (page + 1) * pageSize).forEach(function (item) { activityRow(rows, item, peak); });
+    if (!all.length) rows.appendChild(document.createElement('p')).textContent = 'Awaiting activity data';
+    total.hidden = all.length < 2;
+    if (all.length > 1) {
+      const add = function (key) {
+        const known = all.filter(function (item) { return item[key] !== null; });
+        return known.length ? known.reduce(function (n, item) { return n + item[key]; }, 0) : null;
+      };
+      const earning = all.filter(function (item) { return item.mrr !== null; });
+      const currency = earning.length && earning.every(function (item) { return item.currency === earning[0].currency; })
+        ? earning[0].currency : '';
+      const days = all.map(function (item) { return item.day; });
+      const aligned = days.every(function (d) { return d === days[0]; });
+      const sums = {
+        name: 'All reporting apps',
+        dau: add('dau'),
+        previous: all.every(function (item) { return item.dau === null || item.previous; }) ? add('previous') : null,
+        series: all[0].series.map(function (_, i) {
+          const known = all.filter(function (item) { return isFinite(item.series[i]); });
+          return aligned && known.length === all.filter(function (item) { return item.series.some(isFinite); }).length && known.length
+            ? known.reduce(function (n, item) { return n + item.series[i]; }, 0) : NaN;
+        }),
+        opens: add('opens'),
+        subs: add('subs'),
+        mrr: currency ? add('mrr') : null,
+        currency: currency,
+        issues: add('issues'),
+        incident: ''
+      };
+      const built = activityRow(total, sums, null);
+      while (built.firstChild) total.appendChild(built.firstChild);
+      total.removeChild(built);
+    }
+    const day = latestDay(all.map(function (item) { return [0, item.day]; }));
+    text('activity-meta', [day ? 'Week ending ' + dayLabel(day) : '', syncLabel].filter(Boolean).join(' · '));
+    text('activity-idle', model.idle.length
+      ? 'Not reporting · ' + model.idle.map(function (item) { return item.name; }).join(' · ') : '');
+    text('activity-pages', pages > 1 ? (page + 1) + ' / ' + pages : '');
   }
 
   document.title = settings.title;
+  Array.prototype.forEach.call(dashboard.querySelectorAll('.display-title'), function (node) { node.textContent = settings.title; });
+  Array.prototype.forEach.call(dashboard.querySelectorAll('.studio-name'), function (node) { node.textContent = studio.name; });
   text('display-title', settings.title);
   text('studio-name', studio.name);
-  text('table-studio-name', studio.name);
   const labels = settings.labels || {};
   text('primary-mrr-label', studio.label + ' MRR');
   text('mrr-trend-label', studio.label + ' MRR · 28 DAYS');
   text('open-issues-label', labels.openIssues || 'Open issues');
+  text('activity-issues-label', labels.openIssues || 'Open issues');
   text('featured-success-label', labels.featuredSuccess || 'Success rate · 7d');
   text('third-dial-label', partner ? partner.label + ' MRR' : 'Paid subscriptions');
   text('partner-name', partner ? partner.name : '');
@@ -307,5 +469,5 @@
 
   window.addEventListener('resize', scale);
   scale();
-  window.studioOverview = { render: render, studioApps: studioApps, tick: tick };
+  window.studioOverview = { render: render, renderActivity: renderActivity, activityPages: activityPages, tick: tick };
 }());

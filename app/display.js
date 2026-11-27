@@ -19,7 +19,7 @@
   var fxCurrency = /^[A-Z]{3}$/.test(settings.reportCurrency) ? settings.reportCurrency : '';
   var fxKey = 'jarvis-fx-v1:' + fxCurrency;
   var fx = { rates: {}, checkedAt: 0 }, lastFxAttempt = 0;
-  var freshMs = (Number(settings.healthFreshMinutes) || 1500) * 60000;
+  var rotateMs = Math.max(0, Number(settings.studioRotateSeconds) || 0) * 1000;
   var modes = ['Call', 'Focus', 'Studio'], mode = 'Call', selection = 0, page = -1, pageSize = 6;
   var started = Date.now(), pageSince = Date.now(), remoteMode, fetching = {}, serial = 0;
   var connected = false, incidentsOnline = demo;
@@ -46,29 +46,6 @@
     return isNaN(d.getTime()) ? 'unknown' : clockFormat.format(d);
   }
   function pad(n) { return ('0' + n).slice(-2); }
-  function value(row, i) { return row[i] === undefined || row[i] === null || row[i] === '' ? '—' : String(row[i]); }
-  function fresh(s) { return !!s && Math.abs(Date.now() - Date.parse(s)) < freshMs; }
-  function cell(parent, text) { var td = document.createElement('td'); td.textContent = text; parent.appendChild(td); return td; }
-  function graph(td, values) {
-    var points = values.map(function(v) { return v == null || v === '' ? NaN : Number(v); });
-    var finite = points.filter(isFinite);
-    if (!finite.length) { td.textContent = '—'; return; }
-    var canvas = document.createElement('canvas'); canvas.width = 224; canvas.height = 48; td.appendChild(canvas);
-    var ctx = canvas.getContext('2d'), min = Math.min.apply(null, finite), max = Math.max.apply(null, finite);
-    var previous = false;
-    var palette = getComputedStyle(document.documentElement);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = palette.getPropertyValue('--studio-accent').trim();
-    ctx.fillStyle = palette.getPropertyValue('--studio-glow-text').trim();
-    ctx.beginPath();
-    points.forEach(function(v, i) {
-      if (!isFinite(v)) { previous = false; return; }
-      var x = 5 + i * 35, y = max === min ? 24 : 41 - (v-min) / (max-min) * 34;
-      if (previous) ctx.lineTo(x,y); else ctx.moveTo(x,y);
-      ctx.fillRect(x-2,y-2,4,4); previous = true;
-    });
-    ctx.stroke();
-  }
   function render() {
     var open = state.incidents.filter(function(r) { return r[0] && !r[4]; });
     var banner = el('incident');
@@ -77,26 +54,12 @@
     el('call-strip').hidden = mode !== 'Call';
     el('demo-indicator').hidden = !demo;
     el('overview').hidden = mode !== 'Studio' || page !== -1;
-    el('studio').hidden = mode !== 'Studio' || page === -1;
+    el('activity').hidden = mode !== 'Studio' || page === -1;
     if (mode !== 'Focus') window.studioOverview.render(state, incidentsOnline, fx.rates);
     if (mode !== 'Studio' || page === -1) return;
-    var apps = window.studioOverview.studioApps(state);
-    var count = Math.max(1,Math.ceil(apps.length / pageSize));
-    page %= count;
-    var body = el('rows'); body.textContent = '';
-    var visible = apps.slice(page * pageSize,(page+1)*pageSize);
-    visible.forEach(function(r) {
-      var tr = document.createElement('tr'); body.appendChild(tr);
-      cell(tr,value(r,0)); cell(tr,value(r,8)); graph(cell(tr,''),r.slice(2,9)); cell(tr,value(r,9));
-      var issues = open.filter(function(i) { return i[1] === r[0]; });
-      var health = cell(tr,issues.length ? issues[0][2] : incidentsOnline && fresh(r[12]) ? 'Clear' : 'Unverified');
-      if (issues.length) health.className = 'alert';
-    });
-    var dates = visible.map(function(r) { return r[1]; }).filter(function(d,i,a) { return d && a.indexOf(d)===i; });
-    el('dates').textContent = dates.length ? 'Daily users · ' + (dates.length===1 ? 'week ending ' : 'week endings ') + dates.join(' / ') : 'Awaiting activity data';
-    el('pages').textContent = (page + 1) + ' / ' + count;
-    el('sync').textContent = demo ? 'Demo data' : !state.asOf ? 'Awaiting feed' :
-      (connected ? 'Feed read ' : 'Saved data · ') + timeLabel(state.asOf);
+    page %= window.studioOverview.activityPages(state, pageSize);
+    window.studioOverview.renderActivity(state, page, pageSize, demo ? 'Demo data' : !state.asOf ? 'Awaiting feed' :
+      (connected ? 'Feed read ' : 'Saved data · ') + timeLabel(state.asOf));
   }
   function updateCallScene(now, localTime, advance) {
     var hour = Number(localTime.slice(0, 2));
@@ -127,10 +90,17 @@
       el('phase').textContent = focus ? 'Focus session' : 'Break';
       el('elapsed').style.width = (100*(1-left/(focus?1500:300))) + '%';
       document.body.classList.toggle('space', Math.floor(seconds/300)%2===0);
-    } else if (mode === 'Studio' && page >= 0) {
-      el('clock').textContent = timeLabel(now);
-      if (now - pageSince >= 15000) { page++; pageSince=now; render(); }
+    } else if (mode === 'Studio') {
+      // With studioRotateSeconds set, Studio cycles overview → activity pages → overview.
+      if (rotateMs && now - pageSince >= rotateMs) { nextPage(); }
+      else if (!rotateMs && page >= 0 && now - pageSince >= 15000) { page++; pageSince=now; render(); }
     }
+  }
+  function nextPage() {
+    page++;
+    if (page >= window.studioOverview.activityPages(state, pageSize)) page = -1;
+    pageSince = Date.now();
+    render();
   }
   function closeMenu() { el('menu').hidden = true; }
   function activate(next, fromButton) {
@@ -170,12 +140,7 @@
     else if (k===39) activate('Studio');
     else if (k===13) menu();
     else if (k===40 && mode==='Studio') {
-      page++;
-      if (page >= Math.max(1,Math.ceil(window.studioOverview.studioApps(state).length / pageSize))) {
-        page = -1;
-      }
-      pageSince=Date.now();
-      render();
+      nextPage();
     }
     else if (k===27 || k===10009) {
       if (mode!=='Call') activate('Call');

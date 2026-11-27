@@ -34,7 +34,7 @@ Open [localhost:8080](http://localhost:8080). You should see a skyline with a me
 | → | Studio |
 | ← | Focus |
 | ↑ | Call. Press again for the next skyline |
-| ↓ | In Studio, open the app table and page through it |
+| ↓ | In Studio, open app activity and page through it, then return to the overview |
 | Esc or Back | Return to Call |
 
 ### 2. Show your own numbers from a file
@@ -98,7 +98,7 @@ Open the page in a fullscreen browser on a computer connected to the TV, or buil
 | The **Demo** mark stays on | `sheetId` and `feedUrl` are both empty, or `config.local.js` is not in the repository root. Fix it and reload the page |
 | **Awaiting feed** and dashes everywhere | The feed has not been read yet. For a sheet, check the sharing setting and the ID. For a file, check that `data.local.json` is valid JSON and includes an `apps` array |
 | A number shows **—** | The cell is blank, or it holds text where a number is expected. MRR also shows a dash when the apps in a group use different currencies |
-| The app table says **Unverified** | `Errors checked UTC` for that app is blank or older than `healthFreshMinutes`, which defaults to 25 hours |
+| An app is listed under **Not reporting** | Its **Apps** row has no daily users or paid subscriptions, and it has no **Product Metrics** values |
 | The MRR trend is empty | **Daily Trends** needs one row per app and day with `All` in the Platform column |
 | The portfolio panel is empty | `portfolio` must match the Site value, and the row needs `7` in Window days |
 | The packaged TV app shows no data | A relative `feedUrl` only works with the included server. Use a sheet or an absolute URL, as described in the [TV guide](docs/tv.md) |

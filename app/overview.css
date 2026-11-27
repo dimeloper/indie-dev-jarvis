@@ -304,33 +304,134 @@
   background: transparent;
 }
 
-#studio {
-  color: var(--studio-text);
+#studio-command .activity {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 18px 12px;
 }
 
-#studio .eyebrow,
-#studio #clock,
-#studio th {
+#studio-command .activity h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+#studio-command .activity h3 small {
+  font: 400 11px/1.4 Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#studio-command .activity-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.25fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1.1fr) minmax(0, 1.45fr);
+  grid-gap: 0 20px;
+  align-items: center;
+  border-top: 1px solid var(--studio-rule);
+}
+
+#studio-command .activity-head {
+  border-top: 0;
+  padding: 7px 0;
+  color: var(--studio-muted);
+  font: 500 10px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#studio-command .activity-head span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#studio-command #activity-rows {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#studio-command #activity-rows .activity-row {
+  flex: 0 1 78px;
+  min-height: 0;
+}
+
+#studio-command #activity-rows > p {
+  margin: auto 0;
+  color: var(--studio-muted);
+  font-size: 13px;
+}
+
+#studio-command .activity-row > div {
+  min-width: 0;
+}
+
+#studio-command .activity-row b {
+  display: block;
+  color: var(--studio-glow-text);
+  font: 500 19px/1.2 "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#studio-command .activity-row .app b {
+  color: var(--studio-text);
+  font: 500 16px/1.25 Arial, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#studio-command .activity-row .app i {
+  display: block;
+  height: 3px;
+  margin-top: 6px;
+  background: linear-gradient(to right, var(--studio-bar) var(--bar), #27160d var(--bar));
+}
+
+#studio-command .activity-row small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#studio-command .activity-row .up {
+  color: #9fd8a4;
+}
+
+#studio-command .activity-row .down,
+#studio-command .activity-row .alert {
+  color: #ffb58f;
+}
+
+#studio-command .activity-row b.alert {
   color: var(--studio-accent);
 }
 
-#studio .eyebrow i {
-  background: var(--studio-accent);
+#studio-command .activity-row canvas {
+  display: block;
+  width: 100%;
+  height: 34px;
 }
 
-#studio #sync,
-#studio footer,
-#studio td:last-child {
-  color: var(--studio-muted);
+#studio-command .activity-total {
+  border-top-color: var(--studio-border);
+  padding: 9px 0 10px;
 }
 
-#studio td,
-#studio footer {
-  border-color: var(--studio-border);
+#studio-command .activity-total .app b {
+  color: var(--studio-accent);
+  font: 500 11px/1.4 "IBM Plex Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
-#studio td.alert {
-  color: var(--studio-glow-text);
+#studio-command #activity-rows > p {
+  padding: 24px 0;
 }
 
 body:not([data-mode=Focus]) #menu {

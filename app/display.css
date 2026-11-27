@@ -76,9 +76,7 @@ body[data-mode=Studio] #shade{opacity:1;background:#000}
 #focus{position:absolute;bottom:9%;left:6%}.eyebrow{text-transform:uppercase;font-size:1.05vw;letter-spacing:.22em;color:#b5dce3;font-weight:bold;display:flex;align-items:center}
 .eyebrow i{width:2.7vw;height:2px;background:#68d9de;margin-right:1vw}
 #timer{font-variant-numeric:tabular-nums;font-size:7vw;letter-spacing:-.06em;margin:.35vw 0}.progress{width:18vw;height:3px;background:#556572}.progress b{display:block;height:100%;background:#8adce4}
-#studio{position:absolute;left:5.6%;right:5.6%;top:6%;bottom:6%;display:flex;flex-direction:column}header,footer{display:flex;justify-content:space-between;align-items:center}header{margin-bottom:2.7vh}
-h1{font-size:4.4vw;letter-spacing:-.055em;margin:.8vh 0 0;font-weight:500}aside{text-align:right}#clock{display:block;font-size:2.65vw;font-variant-numeric:tabular-nums}#sync,footer{font-size:1.1vw;color:#b2c2cd}#sync{display:block;margin-top:.45vw}
-table{border-collapse:collapse;width:100%;table-layout:fixed}th{text-align:left;color:#a1becd;text-transform:uppercase;letter-spacing:.11em;font-size:.9vw;padding:1.2vh 0}th:first-child{width:30%}th:nth-child(2){width:15%}th:nth-child(3){width:20%}th:nth-child(4){width:15%}
-td{border-top:1px solid rgba(159,199,210,.26);height:9.1vh;font-size:1.95vw;font-variant-numeric:tabular-nums}td:first-child{font-weight:500;line-height:1.12;padding-right:1.5vw}td:last-child{font-size:1.22vw;color:#b7cad7}td.alert{color:#ffb58f}canvas{vertical-align:middle;width:11vw;height:3.65vh}
+header,footer{display:flex;justify-content:space-between;align-items:center}
+
 footer{margin-top:auto;border-top:1px solid #45606e;padding-top:1.4vh}#incident{position:absolute;right:5.6%;bottom:5.3%;max-width:55vw;border-left:4px solid #f0a773;background:#142133;color:#ffe3cd;padding:.8vw 1.2vw;font-size:1.35vw}
 nav{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);padding:.5vw;background:#091b2a;border:1px solid #587181;border-radius:.65vw;z-index:3;white-space:nowrap}button{font:inherit;color:#c5d1d9;background:transparent;border:0;padding:.7vw 2.2vw;font-size:1.6vw;border-radius:.3vw}button.selected,button:focus{background:#a0dce2;color:#0c2331;outline:0}

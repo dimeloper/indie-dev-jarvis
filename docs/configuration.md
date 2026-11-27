@@ -14,7 +14,7 @@ Copy `app/config.js` to `config.local.js` in the repository root and edit the co
 | `sheetId` | `''` | ID of a link-shared Google Sheet |
 | `feedUrl` | `''` | URL of a JSON feed. Takes priority over `sheetId`. With both empty, the display shows demo data |
 | `sheetRemote` | `false` | Read the **Remote** tab every 10 seconds and switch modes when its row changes |
-| `healthFreshMinutes` | `1500` | How long `Errors checked UTC` counts as current. Older rows show Unverified in the app table |
+| `studioRotateSeconds` | `0` | Seconds Studio shows each page before moving on: the overview, then each app activity page. `0` keeps the page you chose |
 | `fxConversion` | `false` | Convert store proceeds in other currencies to `reportCurrency` |
 | `labels` | See `app/config.js` | Text for `openIssues` and `featuredSuccess` |
 | `mapRows` | `null` | A function that adjusts rows as they are read |

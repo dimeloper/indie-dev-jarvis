@@ -73,6 +73,19 @@
       </div>
     </div>
   </main>
+  <main id="activity" class="console" hidden>
+    <header class="mast">
+      <div class="identity"><span class="mark" aria-hidden="true">+</span><div><strong class="display-title">Indie Dev Jarvis</strong><small class="studio-name">Indie Studio</small></div></div>
+      <time class="stamp"><small id="activity-date"></small><strong id="activity-time"></strong></time>
+    </header>
+    <section class="panel activity">
+      <h3><span>App activity</span><small id="activity-meta"></small></h3>
+      <div class="activity-row activity-head"><span>Application</span><span>Daily users</span><span>Last 7 days</span><span>First opens</span><span>Paid subs</span><span>MRR</span><span id="activity-issues-label">Open issues</span></div>
+      <div id="activity-rows"></div>
+      <div class="activity-row activity-total" id="activity-total"></div>
+      <footer class="acquisition"><small id="activity-idle"></small><small id="activity-pages"></small></footer>
+    </section>
+  </main>
   <div class="strip" id="call-strip">
     <span id="demo-indicator" hidden>Demo</span>
     <time class="call-clock"><span id="call-date"></span><span id="call-time"></span></time>
@@ -89,9 +102,6 @@
   </div>
 </div>
 <main id="focus" hidden><div class="eyebrow"><i></i><span id="phase"></span></div><div id="timer"></div><div class="progress"><b id="elapsed"></b></div></main>
-<main id="studio" hidden><header><div><div class="eyebrow"><i></i><span id="table-studio-name">Indie Studio</span></div><h1>App activity</h1></div><aside><time id="clock"></time><small id="sync"></small></aside></header>
-<table><thead><tr><th>Application</th><th>Daily users</th><th>Last 7 days</th><th>Paid subs</th><th>Production</th></tr></thead><tbody id="rows"></tbody></table>
-<footer><span id="dates"></span><span id="pages"></span></footer></main>
 <div id="incident" hidden></div>
 <nav id="menu" aria-label="Display mode" hidden><button>Call</button><button>Focus</button><button>Studio</button></nav>
 <script src="config.js"></script><script src="demo.js"></script><script src="overview.js"></script><script src="display.js"></script></body></html>
