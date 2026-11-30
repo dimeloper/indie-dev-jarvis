@@ -16,7 +16,7 @@ Copy `app/config.js` to `config.local.js` in the repository root and edit the co
 | `sheetRemote` | `false` | Read the **Remote** tab every 10 seconds and switch modes when its row changes |
 | `hideApps` | `[]` | App names to leave out of every view and total, written exactly as in the feed. A named app stays hidden even when it has data |
 | `hideIdleApps` | `false` | Leave out apps that have no numbers yet instead of listing them under Not reporting. An app appears on its own once the feed has daily users, paid subscriptions, MRR, open issues, or an open incident for it |
-| `studioRotateSeconds` | `0` | Seconds Studio shows each page before moving on: the overview, then each app activity page. `0` keeps the page you chose |
+| `studioRotateSeconds` | `0` | Seconds Studio shows each page before moving on: the overview, then each app activity page. With `0` nothing moves on its own and ↓ on the remote changes the page |
 | `fxConversion` | `false` | Convert store proceeds in other currencies to `reportCurrency` |
 | `labels` | See `app/config.js` | Text for `openIssues` and `featuredSuccess` |
 | `mapRows` | `null` | A function that adjusts rows as they are read |

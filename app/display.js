@@ -92,8 +92,7 @@
       document.body.classList.toggle('space', Math.floor(seconds/300)%2===0);
     } else if (mode === 'Studio') {
       // With studioRotateSeconds set, Studio cycles overview → activity pages → overview.
-      if (rotateMs && now - pageSince >= rotateMs) { nextPage(); }
-      else if (!rotateMs && page >= 0 && now - pageSince >= 15000) { page++; pageSince=now; render(); }
+      if (rotateMs && now - pageSince >= rotateMs) nextPage();
     }
   }
   function nextPage() {
