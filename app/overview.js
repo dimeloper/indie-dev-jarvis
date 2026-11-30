@@ -172,11 +172,12 @@
     text('call-studio-daus', count(studioActive.length ? sum(studioActive, 8) : null));
     text('call-partner-daus', count(partnerActive.length ? sum(partnerActive, 8) : null));
   }
-  function renderIosProceeds(rows, fxRates) {
+  // Month-to-date store proceeds for the featured app, summed over every platform in the feed.
+  function renderStoreProceeds(rows, fxRates) {
     const period = storeMonth.format(new Date()).split('/');
     const prefix = period[1] + '-' + period[0];
     const reports = rows.filter(function (row) {
-      return row[0] === featuredApp && row[3] === 'iOS' && dated(row[1]) && row[1].slice(0, 7) === prefix;
+      return row[0] === featuredApp && row[3] && dated(row[1]) && row[1].slice(0, 7) === prefix;
     });
     const target = settings.reportCurrency;
     const fxDates = Object.keys(fxRates).sort().reverse();
@@ -184,10 +185,18 @@
     let proceedsRows = 0;
     let missingRate = false;
     let converted = false;
+    let estimated = false;
+    const platforms = [];
+    const latest = {};
     const dailySales = new Map();
     reports.forEach(function (row) {
       const day = row[1];
       const currency = row[4];
+      // "Android (Play estimated sales)" is shown as Android and marks the total as an estimate.
+      const platform = String(row[3]).split(' (')[0].trim();
+      if (platforms.indexOf(platform) < 0) platforms.push(platform);
+      if (/estimat/i.test(String(row[3]))) estimated = true;
+      if (!latest[platform] || day > latest[platform]) latest[platform] = day;
       if (/^[A-Z]{3}$/.test(currency) && numeric(row[5])) {
         const amount = Number(row[5]);
         proceedsRows += 1;
@@ -206,7 +215,8 @@
         }
       }
       // A row without a currency carries the day's total sales. Rows with one are per-currency parts.
-      const sales = dailySales.get(day) || { total: null, currencyRows: 0, partial: 0 };
+      const key = platform + '|' + day;
+      const sales = dailySales.get(key) || { total: null, currencyRows: 0, partial: 0 };
       if (numeric(row[6])) {
         if (!currency) sales.total = Number(row[6]);
         else {
@@ -214,21 +224,26 @@
           sales.currencyRows += 1;
         }
       }
-      dailySales.set(day, sales);
+      dailySales.set(key, sales);
     });
-    const through = latestDay(reports);
+    platforms.sort(function (x, y) { return x === 'iOS' ? -1 : y === 'iOS' ? 1 : x.localeCompare(y); });
+    text('featured-store-label', (platforms.length ? platforms.join(' + ') : 'Store') + ' proceeds');
     text('featured-proceeds', proceedsRows && !missingRate ? money(total, target) : '—');
     text('featured-store-date', monthLabel.format(new Date(prefix + '-01T00:00:00Z')) + ' MTD' +
-      (converted && !missingRate ? ' · est.' : ''));
+      ((converted || estimated) && !missingRate ? ' · est.' : ''));
     const completeSales = reports.length > 0 && Array.from(dailySales.values()).every(function (day) {
       return day.total !== null || day.currencyRows > 0;
     });
     const sales = Array.from(dailySales.values()).reduce(function (sum, day) {
       return sum + (day.total === null ? day.partial : day.total);
     }, 0);
+    const days = platforms.map(function (platform) { return latest[platform]; });
+    const sameDay = days.every(function (day) { return day === days[0]; });
+    const through = !platforms.length ? '' : sameDay ? 'Through ' + dayLabel(days[0])
+      : platforms.map(function (platform) { return platform + ' to ' + dayLabel(latest[platform]); }).join(' · ');
     const coverage = missingRate ? 'Awaiting ' + target + (settings.fxConversion ? ' rates · ' : ' amounts · ') :
-      completeSales ? count(sales) + ' subscription sales · ' : '';
-    text('featured-store-coverage', through ? coverage + 'Through ' + dayLabel(through) : 'Awaiting this month’s report');
+      completeSales ? count(sales) + (sameDay ? ' subscription sales · ' : ' sales · ') : '';
+    text('featured-store-coverage', through ? coverage + through : 'Awaiting this month’s report');
   }
   function renderFeaturedApp(state, products, fxRates) {
     if (!featuredApp) return;
@@ -242,7 +257,7 @@
     text('featured-version-share', percent(product[34]));
     text('featured-subs', count(product[17]));
     text('featured-success-rate', percent(product[22]));
-    renderIosProceeds(state.store || [], fxRates);
+    renderStoreProceeds(state.store || [], fxRates);
   }
   function render(state, incidentsOnline, fxRates) {
     state = visible(state);
