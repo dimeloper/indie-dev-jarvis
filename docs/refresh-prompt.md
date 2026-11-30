@@ -21,7 +21,9 @@ Use only connected sources and the projects I listed. If a source or project's m
 
 Read the target headers and confirm the column order against the schema before writing. Use the latest complete reporting day for app analytics. For Apps, map D-6 to six calendar days before Week ending and D to Week ending. Prefer the same anchor date for all apps. Preserve an older row and call out its date if fresh analytics are unavailable.
 
-Write Product Metrics from the source's actual MRR, active paid subscriptions, and production health. Keep actual revenue, normalized MRR, and net store proceeds separate. Never estimate MRR from subscriber counts. Store amounts as numbers and use the corresponding currency field. If a rate or normalization cannot be verified, leave the amount blank and report the gap. Keep store proceeds on the store's report date. Write DAUs and first opens in Daily Trends as All-platform rows when you have aggregate results. Backfill up to 28 days where possible.
+Write Product Metrics from the source's actual MRR, active paid subscriptions, and production health. Keep actual revenue, normalized MRR, and net store proceeds separate. Never estimate MRR from subscriber counts. Store amounts as numbers and use the corresponding currency field. If a rate or normalization cannot be verified, leave the amount blank and report the gap. Keep store proceeds on the store's report date.
+
+For Open issues, count only issues the monitoring source lists as unresolved in production. Leave out archived, ignored, muted, and resolved issues. Write 0 for a monitored project that has none, and leave the cell blank only for an app with no monitoring project.Write DAUs and first opens in Daily Trends as All-platform rows when you have aggregate results. Backfill up to 28 days where possible.
 
 Write optional portfolio visitors and contact clicks for the seven-day window ending on Through date. Use an event count only when the event is defined and tracked. Write short, display-safe titles for confirmed unresolved incidents. Mark an existing incident resolved only after confirmation from the monitoring source.
 

@@ -20,6 +20,7 @@
 - Use numeric cells for counts and monetary amounts, ISO 4217 codes for currency, and fractions from 0 to 1 for rates. Blank means unavailable. Zero means the source reported zero.
 - Write one `All` row per app and day in **Daily Trends**. Use app-wide totals from the source. The display skips platform rows when aggregating. Keep at least 28 days of aggregate history if available.
 - Use a consistent currency within each company's MRR rows and its history. Normalize **Store Proceeds** to `reportCurrency` before writing, or turn on [`fxConversion`](configuration.md#currency-conversion) and write each row in its original currency. `storeTimeZone` determines the reporting month. Keep gross revenue, MRR, and net store proceeds as distinct measurements.
+- **Open issues** is the number of unresolved production issues. Archived, ignored, and resolved issues do not count. A monitored app with none gets 0, not a blank.
 - Leave **Resolved UTC** blank for an open incident. Record real resolution timestamps and omit stack traces, customer IDs, or details that should stay out of the display.
 - Optional columns can stay blank. Avoid formulas and duplicate keys in feed rows. Treat labels, versions, and issue titles as plain text.
 
