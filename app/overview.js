@@ -172,13 +172,25 @@
     text('call-studio-daus', count(studioActive.length ? sum(studioActive, 8) : null));
     text('call-partner-daus', count(partnerActive.length ? sum(partnerActive, 8) : null));
   }
-  // Month-to-date store proceeds for the featured app, summed over every platform in the feed.
+  // Store proceeds for the featured app this month, summed over every platform in the feed.
   function renderStoreProceeds(rows, fxRates) {
     const period = storeMonth.format(new Date()).split('/');
-    const prefix = period[1] + '-' + period[0];
-    const reports = rows.filter(function (row) {
-      return row[0] === featuredApp && row[3] && dated(row[1]) && row[1].slice(0, 7) === prefix;
-    });
+    const current = period[1] + '-' + period[0];
+    const monthReports = function (month) {
+      return rows.filter(function (row) {
+        return row[0] === featuredApp && row[3] && dated(row[1]) && row[1].slice(0, 7) === month;
+      });
+    };
+    // Stores report a day or more late, so a new month starts with nothing. Until its first
+    // report arrives, keep showing last month's total instead of an empty tile.
+    const previous = new Date(Date.UTC(Number(period[1]), Number(period[0]) - 2, 1)).toISOString().slice(0, 7);
+    let prefix = current;
+    let reports = monthReports(current);
+    if (!reports.length && monthReports(previous).length) {
+      prefix = previous;
+      reports = monthReports(previous);
+    }
+    const closed = prefix !== current;
     const target = settings.reportCurrency;
     const fxDates = Object.keys(fxRates).sort().reverse();
     let total = 0;
@@ -229,7 +241,7 @@
     platforms.sort(function (x, y) { return x === 'iOS' ? -1 : y === 'iOS' ? 1 : x.localeCompare(y); });
     text('featured-store-label', (platforms.length ? platforms.join(' + ') : 'Store') + ' proceeds');
     text('featured-proceeds', proceedsRows && !missingRate ? money(total, target) : '—');
-    text('featured-store-date', monthLabel.format(new Date(prefix + '-01T00:00:00Z')) + ' MTD' +
+    text('featured-store-date', monthLabel.format(new Date(prefix + '-01T00:00:00Z')) + (closed ? ' total' : ' MTD') +
       ((converted || estimated) && !missingRate ? ' · est.' : ''));
     const completeSales = reports.length > 0 && Array.from(dailySales.values()).every(function (day) {
       return day.total !== null || day.currencyRows > 0;
