@@ -26,11 +26,11 @@
         </section>
         <section class="panel telemetry">
           <h3>App telemetry</h3>
-          <div class="pair"><small>Daily active users</small><small id="overview-day"></small></div>
+          <div class="pair"><small>Active users</small><small id="overview-day"></small></div>
           <div class="meters" id="dau-meters"></div>
           <div class="today" id="today" hidden>
-            <div class="pair"><small>First opens today</small><span class="today-total"><b id="today-opens">—</b><small id="today-change"></small></span></div>
-            <div class="hours" id="today-hours" role="img" aria-label="First opens by hour, today against yesterday"></div>
+            <div class="pair"><small>Installs today</small><span class="today-total"><b id="today-opens">—</b><small id="today-change"></small></span></div>
+            <div class="hours" id="today-hours" role="img" aria-label="Installs by hour, today against yesterday"></div>
             <div class="pair"><small>00</small><small id="today-note"></small><small>24</small></div>
           </div>
         </section>
@@ -42,7 +42,7 @@
             <div class="dial"><dt id="primary-mrr-label">MRR</dt><dd id="overview-mrr">—</dd><small id="mrr-coverage"></small></div>
             <div class="dial"><dt>DAUs</dt><dd id="overview-daus">—</dd><small id="dau-summary"></small></div>
             <div class="dial"><dt id="third-dial-label">Partner MRR</dt><dd id="third-dial-value">—</dd><small id="third-dial-coverage"></small></div>
-            <div class="dial"><dt>FIRST OPENS</dt><dd id="opens-total">—</dd><small id="opens-coverage"></small></div>
+            <div class="dial"><dt>INSTALLS</dt><dd id="opens-total">—</dd><small id="opens-coverage"></small></div>
           </dl>
           <div class="mrr-trend">
             <div class="series" id="mrr-series" role="img" aria-label="28-day MRR history"></div>
@@ -84,7 +84,7 @@
     </header>
     <section class="panel activity">
       <h3><span>App activity</span><small id="activity-meta"></small></h3>
-      <div class="activity-row activity-head"><span>Application</span><span>Daily users</span><span>Last 7 days</span><span>First opens</span><span>Paid subs</span><span>MRR</span><span id="activity-issues-label">Open issues</span></div>
+      <div class="activity-row activity-head"><span>Application</span><span>Daily users</span><span>Last 7 days</span><span>Installs</span><span>Paid subs</span><span>MRR</span><span id="activity-issues-label">Open issues</span></div>
       <div id="activity-rows"></div>
       <div class="activity-row activity-total" id="activity-total"></div>
       <footer class="acquisition"><small id="activity-idle"></small><small id="activity-pages"></small></footer>
@@ -104,7 +104,7 @@
       <span class="partner-only"><span class="call-company partner-label">SP</span> <b id="call-partner-daus">—</b></span>
     </span>
     <span class="call-group" id="call-today" hidden>
-      <span class="call-group-label" id="call-today-label">Opens today</span>
+      <span class="call-group-label" id="call-today-label">Installs today</span>
       <span><span class="call-company primary-label">ST</span> <b id="call-studio-today">—</b></span>
       <span class="partner-only"><span class="call-company partner-label">SP</span> <b id="call-partner-today">—</b></span>
     </span>

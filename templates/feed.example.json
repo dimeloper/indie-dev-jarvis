@@ -14,6 +14,6 @@
   "breakdowns": [],
   "store": [],
   "hourly": [
-    ["Example App", "2026-01-15T10:00:00Z", 1, 2]
+    ["Example App", "2026-01-15T10:00:00Z", 1, 2, null, null, null, null, null, null, null, 14]
   ]
 }

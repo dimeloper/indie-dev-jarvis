@@ -103,7 +103,8 @@
   function latestDay(rows) { return rows.map(function (row) { return row[1]; }).filter(dated).sort().pop(); }
   function activeOn(rows, day) { return rows.filter(function (row) { return row[1] === day && numeric(row[8]); }); }
 
-  // Hourly rows: app or site, hour start UTC, new users, first opens, new trials, site visitors, contact clicks.
+  // Hourly rows: app or site, hour start UTC, new users, first opens, new trials, site visitors, contact clicks,
+  // urgent incidents, three sync stamps, and active users so far (cumulative from local midnight to the hour's end).
   // "Today" is the calendar day in timeZone, compared with yesterday up to the same hour.
   const hourStart = /^\d{4}-\d\d-\d\dT\d\d:00:00(\.000)?Z$/;
   const hourParts = new Intl.DateTimeFormat('en-GB', {
@@ -147,6 +148,22 @@
       if (item.today) totals.today = (totals.today || 0) + value;
       else if (item.hour <= model.latest) totals.before = (totals.before || 0) + value;
     });
+    return totals;
+  }
+  // Active users so far for the names that pass `include`: each app's newest hour today, and yesterday's
+  // value at that same hour. The column is cumulative, so hours are never added up within one app.
+  function activeSoFar(model, include) {
+    const totals = { today: null, before: null };
+    const newest = {};
+    model.rows.forEach(function (item) {
+      if (!include(item.name) || !numeric(item.row[11])) return;
+      if (item.today) {
+        if (!newest[item.name] || item.hour > newest[item.name].hour) newest[item.name] = item;
+      } else if (item.hour === model.latest) {
+        totals.before = (totals.before || 0) + Number(item.row[11]);
+      }
+    });
+    Object.keys(newest).forEach(function (name) { totals.today = (totals.today || 0) + Number(newest[name].row[11]); });
     return totals;
   }
   function only(name) { return function (other) { return other === name; }; }
@@ -196,10 +213,12 @@
       }
       number.textContent = count(item[1]);
       bar.style.setProperty('--bar', (item[1] * 100 / max) + '%');
+      bar.style.setProperty('--today', '0%');
       line.appendChild(label);
       if (item.length > 2) {
         const today = document.createElement('small');
-        today.textContent = item[2] === null ? '—' : count(item[2]) + ' new today';
+        today.textContent = item[2] === null ? '—' : count(item[2]) + ' today';
+        if (item[2] !== null) bar.style.setProperty('--today', (Math.min(item[2], max) * 100 / max) + '%');
         line.appendChild(today);
         line.className = item[3] ? 'with-today surge' : 'with-today';
       }
@@ -367,7 +386,7 @@
     incident.textContent = open.length ? (open[0][1] + ' · ' + open[0][2]).slice(0, 120) +
       (open.length > 1 ? ' · +' + (open.length - 1) + ' more' : '') : '';
   }
-  // First opens today across every app in the Hourly tab, by hour, against yesterday up to the same hour.
+  // First opens (new installs) today across every app in the Hourly tab, by hour, against yesterday up to the same hour.
   function renderToday(model, separateApps) {
     const block = el('today');
     block.hidden = !model.newest;
@@ -377,7 +396,7 @@
     if (model.latest >= 0) {
       const own = hourlyTotals(model, 3, function (name) { return name !== portfolio && !separateApps.has(name); });
       const shared = hourlyTotals(model, 3, function (name) { return separateApps.has(name); });
-      text('call-today-label', 'Opens to ' + hourLabel(model.latest + 1));
+      text('call-today-label', 'Installs to ' + hourLabel(model.latest + 1));
       text('call-studio-today', count(own.today));
       text('call-partner-today', count(shared.today));
       el('call-today').hidden = false;
@@ -434,13 +453,13 @@
     today.textContent = ' +' + count(totals.today) + ' today';
     node.appendChild(today);
   }
-  // The featured app shows opens today in place of landing visitors, and the portfolio adds today's numbers.
+  // The featured app shows installs today in place of landing visitors, and the portfolio adds today's numbers.
   function renderHourlyDetails(model) {
     const tile = el('featured-visitors-tile');
     const opens = featuredApp ? hourlyTotals(model, 3, only(featuredApp)) : { today: null };
     tile.className = surging(opens) ? 'surge' : '';
     if (opens.today !== null) {
-      text('featured-visitors-label', 'Opens today' + (change(opens) ? ' · ' + change(opens).replace(' vs yday', '') : ''));
+      text('featured-visitors-label', 'Installs today' + (change(opens) ? ' · ' + change(opens).replace(' vs yday', '') : ''));
       text('featured-visitors', count(opens.today));
     } else text('featured-visitors-label', 'Landing visitors');
     if (!portfolio) return;
@@ -485,7 +504,6 @@
     text('health-status', errors.length && errors.length === apps.length ? 'Monitoring active' : 'Monitoring partial');
     el('health-status').parentNode.classList.toggle('complete', errors.length > 0 && errors.length === apps.length);
     renderHealth(errors, open, incidentsOnline, apps.length);
-    text('overview-day', dayLabel(day));
     text('overview-mrr', studioMrr);
     text('mrr-coverage', details(income));
     text('overview-daus', count(dau));
@@ -499,14 +517,16 @@
       return item;
     });
     if (ranked.length > shown) preview.push(['Other reporting apps', sum(ranked.slice(shown), 8)]);
-    if (hourly.newest) {
+    // Each row adds today's active users so far; it glows when today is at twice yesterday's pace.
+    if (hourly.latest >= 0 && hourly.rows.some(function (item) { return numeric(item.row[11]); })) {
       const others = new Set(ranked.slice(shown).map(function (r) { return r[0]; }));
       preview.forEach(function (item, index) {
-        const totals = hourlyTotals(hourly, 3, index < shown ? only(item[0]) : function (name) { return others.has(name); });
+        const totals = activeSoFar(hourly, index < shown ? only(item[0]) : function (name) { return others.has(name); });
         item.push(totals.today, surging(totals));
       });
     }
     meters('dau-meters', preview, 'Awaiting activity data');
+    text('overview-day', (preview.length && preview[0].length > 2 ? 'today vs ' : '') + dayLabel(day));
     renderToday(hourly, separateApps);
     const appKeys = new Set(active.map(function (r) { return r[0]; }));
     const opens = studioDaily.filter(function (r) { return r[1] === day && numeric(r[5]); });

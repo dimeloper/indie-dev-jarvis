@@ -25,7 +25,7 @@ Write Product Metrics from the source's actual MRR, active paid subscriptions, a
 
 For Open issues, count only issues the monitoring source lists as unresolved in production. Leave out archived, ignored, muted, and resolved issues. Write 0 for a monitored project that has none, and leave the cell blank only for an app with no monitoring project.Write DAUs and first opens in Daily Trends as All-platform rows when you have aggregate results. Backfill up to 28 days where possible.
 
-If Hourly is in the schema, write one row per app and complete hour for the last 48 hours, keyed by the hour's start in UTC. Fill First opens for every app the analytics source covers, and Site visitors and Contact clicks for the portfolio site. Leave the hour under way out until it has ended.
+If Hourly is in the schema, write one row per app and complete hour for the last 48 hours, keyed by the hour's start in UTC. Fill First opens for every app the analytics source covers, and Site visitors and Contact clicks for the portfolio site. Fill Active users so far with the unique users from local midnight to the end of that hour, counted the same way as Daily Trends DAU, so the day's last hour equals its DAU. Leave the hour under way out until it has ended.
 
 Write optional portfolio visitors and contact clicks for the seven-day window ending on Through date. Use an event count only when the event is defined and tracked. Write short, display-safe titles for confirmed unresolved incidents. Mark an existing incident resolved only after confirmation from the monitoring source.
 

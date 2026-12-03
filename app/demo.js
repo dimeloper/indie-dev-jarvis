@@ -5,7 +5,8 @@
     return new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
   }
 
-  var today = day(0);
+  // The feed reports full days, so its latest day is yesterday.
+  var today = day(1);
   var updated = new Date().toISOString();
   var apps = [
     ['Pocket Trails', today, 84, 93, 91, 109, 104, 113, 128, 38, updated, updated, updated],
@@ -37,10 +38,10 @@
 
   var daily = [];
   for (var offset = 27; offset >= 0; offset--) {
-    daily.push(['Pocket Trails', day(offset), 'All', 128 - offset * 2, null, 15, 129 - offset, 'EUR']);
-    daily.push(['Paper Plan', day(offset), 'All', 54 - offset, null, 7, 47 - offset / 2, 'EUR']);
-    daily.push(['Tide Table', day(offset), 'All', 24 + Math.round(offset / 2), null, 3, 21, 'EUR']);
-    daily.push(['Lumen Log', day(offset), 'All', 19 - Math.round(offset / 2), null, 5, Math.max(0, 9 - offset / 3), 'EUR']);
+    daily.push(['Pocket Trails', day(offset + 1), 'All', 128 - offset * 2, null, 15, 129 - offset, 'EUR']);
+    daily.push(['Paper Plan', day(offset + 1), 'All', 54 - offset, null, 7, 47 - offset / 2, 'EUR']);
+    daily.push(['Tide Table', day(offset + 1), 'All', 24 + Math.round(offset / 2), null, 3, 21, 'EUR']);
+    daily.push(['Lumen Log', day(offset + 1), 'All', 19 - Math.round(offset / 2), null, 5, Math.max(0, 9 - offset / 3), 'EUR']);
   }
 
   var storeDay = new Intl.DateTimeFormat('en-CA', {
@@ -49,18 +50,32 @@
   var parts = {};
   storeDay.forEach(function (part) { parts[part.type] = part.value; });
 
-  // The last 48 complete hours. Pocket Trails is running well ahead of yesterday.
+  // The last 48 complete hours. Pocket Trails is running well ahead of yesterday. Active users so far
+  // (column L) is cumulative from local midnight, so it restarts at the first hour of each local day.
   var hourly = [];
   var hourNow = Math.floor(Date.now() / 3600000) * 3600000;
+  var localHour = new Intl.DateTimeFormat('en-GB', {
+    timeZone: (window.jarvisConfig && window.jarvisConfig.timeZone) || 'UTC', hour: '2-digit', hour12: false
+  });
+  var active = {};
+  function hour(name, stamp, values, fresh, users) {
+    active[name] = (fresh ? 0 : active[name] || 0) + users;
+    var row = [name, stamp].concat(values);
+    while (row.length < 11) row.push(null);
+    row.push(active[name]);
+    hourly.push(row);
+  }
   for (var back = 48; back >= 1; back--) {
     var start = new Date(hourNow - back * 3600000);
     var stamp = start.toISOString().slice(0, 13) + ':00:00Z';
+    var fresh = Number(localHour.format(start)) % 24 === 0;
     var wave = Math.max(0, Math.round(4 * Math.sin((start.getUTCHours() - 5) * Math.PI / 14)));
     var boost = back <= 24 ? 3 : 1;
-    hourly.push(['Pocket Trails', stamp, wave * boost, wave * boost + 1]);
-    hourly.push(['Paper Plan', stamp, Math.round(wave / 2), Math.round(wave / 2)]);
-    hourly.push(['Tide Table', stamp, back % 3 ? 0 : 1, back % 3 ? 0 : 1]);
-    hourly.push(['Orbit Notes', stamp, wave + 1, wave + 2]);
+    hour('Pocket Trails', stamp, [wave * boost, wave * boost + 1], fresh, wave * 3 * boost + 1);
+    hour('Paper Plan', stamp, [Math.round(wave / 2), Math.round(wave / 2)], fresh, wave + 1);
+    hour('Tide Table', stamp, [back % 3 ? 0 : 1, back % 3 ? 0 : 1], fresh, back % 2);
+    hour('Orbit Notes', stamp, [wave + 1, wave + 2], fresh, wave * 2 + 1);
+    hour('Lumen Log', stamp, [0, 0], fresh, back % 4 ? 0 : 1);
     hourly.push(['studio.example', stamp, null, null, null, wave * 2, back % 5 ? 0 : 1]);
   }
 

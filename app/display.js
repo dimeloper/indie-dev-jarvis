@@ -14,7 +14,7 @@
     { name: 'Portfolio', range: 'A1:K', key: 'portfolio' },
     { name: 'Portfolio Breakdowns', range: 'A1:G', key: 'breakdowns' },
     { name: 'Store Proceeds', range: 'A1:H', key: 'store' },
-    { name: 'Hourly', range: 'A1:K', key: 'hourly' }
+    { name: 'Hourly', range: 'A1:L', key: 'hourly' }
   ];
   var cacheKey = 'jarvis-feed-v1:' + (feedUrl || sheetId);
   var fxCurrency = /^[A-Z]{3}$/.test(settings.reportCurrency) ? settings.reportCurrency : '';
