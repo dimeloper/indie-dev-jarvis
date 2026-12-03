@@ -30,7 +30,7 @@ With the setting off, write proceeds in `reportCurrency`. Rows in another curren
 
 ## Adapting an existing sheet
 
-If your sheet differs from the [data contract](data-contract.md) in a few columns, `mapRows` can adjust rows instead of you changing the sheet. It receives the feed key of a tab (`apps`, `incidents`, `products`, `daily`, `portfolio`, `breakdowns`, or `store`) and its rows, and returns the rows to use.
+If your sheet differs from the [data contract](data-contract.md) in a few columns, `mapRows` can adjust rows instead of you changing the sheet. It receives the feed key of a tab (`apps`, `incidents`, `products`, `daily`, `portfolio`, `breakdowns`, `store`, or `hourly`) and its rows, and returns the rows to use.
 
 ```js
 mapRows: function (tab, rows) {

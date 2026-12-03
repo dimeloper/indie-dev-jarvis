@@ -193,6 +193,101 @@
   font-size:12px;
   color:var(--studio-text)
 }
+#studio-command .health-summary {
+  display:block;
+  margin-top:6px;
+  line-height:1.35
+}
+#studio-command .health-summary b {
+  color:var(--studio-glow-text);
+  font-weight:500
+}
+#studio-command .health-incident {
+  display:block;
+  margin-top:4px;
+  color:#ffc18e
+}
+#studio-command .meters > div.with-today {
+  grid-template-columns:1fr auto auto
+}
+#studio-command .meters > div.with-today small {
+  align-self:center;
+  font-size:10.5px
+}
+#studio-command .meters > div.surge span,
+#studio-command .meters > div.surge small,
+#studio-command .meters > div.surge b,
+#studio-command .today.surge #today-opens,
+#studio-command #featured-visitors-tile.surge dd {
+  color:#ffe2c6;
+  text-shadow:0 0 8px rgba(255,159,105,.7)
+}
+#studio-command .today .pair small {
+  white-space:nowrap
+}
+#studio-command .today {
+  border-top:1px solid var(--studio-rule);
+  margin-top:auto;
+  padding-top:8px
+}
+#studio-command .telemetry .today-total b {
+  margin-right:6px;
+  font:500 20px/1 "IBM Plex Mono",monospace
+}
+#studio-command #today-change.up {
+  color:#9fd8ae
+}
+#studio-command #today-change.down {
+  color:#e99a86
+}
+#studio-command .hours {
+  display:flex;
+  align-items:flex-end;
+  height:34px;
+  margin:6px 0 3px
+}
+#studio-command .hours span {
+  position:relative;
+  flex:1;
+  height:100%;
+  margin-right:2px
+}
+#studio-command .hours span:last-child {
+  margin-right:0
+}
+#studio-command .hours span.ahead {
+  border-bottom:1px dashed var(--studio-rule)
+}
+#studio-command .telemetry .hours i {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  grid-column:auto
+}
+#studio-command .telemetry .hours i.earlier {
+  background:#2a170e;
+  border-top:1px solid #6b3a22
+}
+#studio-command .telemetry .hours i.current {
+  left:1px;
+  right:1px;
+  background:#e8662b
+}
+#studio-command .telemetry .hours span.latest i.current {
+  background:var(--studio-glow-text)
+}
+#studio-command .today.stale .today-total,
+#studio-command .today.stale .hours {
+  opacity:.4
+}
+#studio-command .today.stale #today-note {
+  color:#ffc18e
+}
+#studio-command .portfolio-panel .today-note {
+  color:var(--studio-muted);
+  font:400 10px "IBM Plex Mono",monospace
+}
 #studio-command .center {
   min-height:306px;
   display:flex;

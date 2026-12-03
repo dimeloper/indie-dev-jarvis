@@ -10,7 +10,7 @@ A TV dashboard for indie developers. It shows app metrics, a focus timer, and a 
 |---|---|
 | ![Call mode with a skyline and a metrics strip](docs/images/call.jpg) | ![Focus mode with a timer over an orbital view](docs/images/focus.jpg) |
 
-- **Studio** shows MRR, DAUs, first opens, app health, and a 28-day MRR trend. Its second page lists each app with daily users, a 7-day trend, revenue, and open issues. A second business, a featured app, and a portfolio panel are optional.
+- **Studio** shows MRR, DAUs, first opens, app health, and a 28-day MRR trend. With an optional Hourly tab it also shows first opens so far today, hour by hour, against yesterday at the same time. Its second page lists each app with daily users, a 7-day trend, revenue, and open issues. A second business, a featured app, and a portfolio panel are optional.
 - **Focus** runs a 25-minute session followed by a 5-minute break and can show a short incident title.
 - **Call** shows the date, time, MRR, and DAUs over a skyline that changes through the day.
 

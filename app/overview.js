@@ -68,7 +68,7 @@
   }
   // Apps named in hideApps are dropped from every tab before anything is counted or drawn.
   const hiddenApps = new Set((Array.isArray(settings.hideApps) ? settings.hideApps : []).map(String));
-  const appColumn = { apps: 0, products: 0, daily: 0, incidents: 1, store: 0 };
+  const appColumn = { apps: 0, products: 0, daily: 0, incidents: 1, store: 0, hourly: 0 };
   // An app is idle when its Apps row has no numbers and nothing else reports for it.
   function idleApps(state) {
     const reporting = new Set();
@@ -102,6 +102,64 @@
   }
   function latestDay(rows) { return rows.map(function (row) { return row[1]; }).filter(dated).sort().pop(); }
   function activeOn(rows, day) { return rows.filter(function (row) { return row[1] === day && numeric(row[8]); }); }
+
+  // Hourly rows: app or site, hour start UTC, new users, first opens, new trials, site visitors, contact clicks.
+  // "Today" is the calendar day in timeZone, compared with yesterday up to the same hour.
+  const hourStart = /^\d{4}-\d\d-\d\dT\d\d:00:00(\.000)?Z$/;
+  const hourParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false
+  });
+  const surgeRatio = 2;
+  const surgeMinimum = 10;
+  const staleAfter = 2 * 3600000;
+  function localHour(time) {
+    const parts = {};
+    hourParts.formatToParts(new Date(time)).forEach(function (part) { parts[part.type] = part.value; });
+    return { day: parts.year + '-' + parts.month + '-' + parts.day, hour: Number(parts.hour) % 24 };
+  }
+  function hourlyModel(rows, now) {
+    const today = localHour(now).day;
+    const yesterday = daysBefore(today, 1);
+    const model = { latest: -1, newest: 0, rows: [] };
+    rows.forEach(function (row) {
+      if (!hourStart.test(String(row[1]))) return;
+      const time = Date.parse(row[1]);
+      const local = localHour(time);
+      if (time > model.newest) model.newest = time;
+      if (local.day !== today && local.day !== yesterday) return;
+      if (local.day === today && local.hour > model.latest) model.latest = local.hour;
+      model.rows.push({ name: String(row[0]), today: local.day === today, hour: local.hour, row: row });
+    });
+    return model;
+  }
+  // Totals of one column for the names that pass `include`: today, yesterday to the same hour, and both by hour.
+  function hourlyTotals(model, column, include) {
+    const totals = { today: null, before: null, hours: [], earlier: [] };
+    for (let hour = 0; hour < 24; hour++) {
+      totals.hours.push(null);
+      totals.earlier.push(null);
+    }
+    model.rows.forEach(function (item) {
+      if (!include(item.name) || !numeric(item.row[column])) return;
+      const value = Number(item.row[column]);
+      const series = item.today ? totals.hours : totals.earlier;
+      series[item.hour] = (series[item.hour] || 0) + value;
+      if (item.today) totals.today = (totals.today || 0) + value;
+      else if (item.hour <= model.latest) totals.before = (totals.before || 0) + value;
+    });
+    return totals;
+  }
+  function only(name) { return function (other) { return other === name; }; }
+  function surging(totals) {
+    return totals.today !== null && totals.before !== null &&
+      totals.today >= surgeMinimum && totals.today >= surgeRatio * totals.before;
+  }
+  function change(totals) {
+    if (totals.today === null || totals.before === null) return '';
+    const difference = totals.today - totals.before;
+    return (difference < 0 ? '−' : '+') + count(Math.abs(difference)) + ' vs yday';
+  }
+  function hourLabel(hour) { return ('0' + hour).slice(-2) + ':00'; }
   function scale() {
     const factor = Math.min(window.innerWidth / 1024, window.innerHeight / 576);
     dashboard.style.transform = 'scale(' + factor + ')';
@@ -133,6 +191,12 @@
       number.textContent = count(item[1]);
       bar.style.setProperty('--bar', (item[1] * 100 / max) + '%');
       line.appendChild(label);
+      if (item.length > 2) {
+        const today = document.createElement('small');
+        today.textContent = item[2] === null ? '—' : '+' + count(item[2]) + ' today';
+        line.appendChild(today);
+        line.className = item[3] ? 'with-today surge' : 'with-today';
+      }
       line.appendChild(number);
       line.appendChild(bar);
       parent.appendChild(line);
@@ -254,7 +318,7 @@
     const through = !platforms.length ? '' : sameDay ? 'Through ' + dayLabel(days[0])
       : platforms.map(function (platform) { return platform + ' to ' + dayLabel(latest[platform]); }).join(' · ');
     const coverage = missingRate ? 'Awaiting ' + target + (settings.fxConversion ? ' rates · ' : ' amounts · ') :
-      completeSales ? count(sales) + (sameDay ? ' subscription sales · ' : ' sales · ') : '';
+      completeSales ? count(sales) + (sameDay ? ' subscription ' : ' ') + (sales === 1 ? 'sale · ' : 'sales · ') : '';
     text('featured-store-coverage', through ? coverage + through : 'Awaiting this month’s report');
   }
   function renderFeaturedApp(state, products, fxRates) {
@@ -270,6 +334,103 @@
     text('featured-subs', count(product[17]));
     text('featured-success-rate', percent(product[22]));
     renderStoreProceeds(state.store || [], fxRates);
+  }
+  // Production health in two lines: status, then issues, coverage and incidents. An open incident gets its own line.
+  function renderHealth(errors, open, incidentsOnline) {
+    const summary = el('health-summary');
+    summary.textContent = '';
+    function part(value, label) {
+      if (summary.childNodes.length) summary.appendChild(document.createTextNode(' · '));
+      if (value !== null) {
+        const number = document.createElement('b');
+        number.textContent = count(value);
+        summary.appendChild(number);
+        summary.appendChild(document.createTextNode(' '));
+      }
+      summary.appendChild(document.createTextNode(label));
+    }
+    if (errors.length) {
+      const issues = sum(errors, 12);
+      let label = (labels.openIssues || 'Open issues').replace(/^./, function (first) { return first.toLowerCase(); });
+      if (issues === 1) label = label.replace(/s$/, '');
+      part(issues, label);
+    }
+    part(errors.length, errors.length === 1 ? 'app reporting' : 'apps reporting');
+    if (!open.length) part(null, incidentsOnline ? 'no incidents' : 'incident feed unavailable');
+    const incident = el('overview-incident');
+    incident.hidden = !open.length;
+    incident.textContent = open.length ? (open[0][1] + ' · ' + open[0][2]).slice(0, 120) +
+      (open.length > 1 ? ' · +' + (open.length - 1) + ' more' : '') : '';
+  }
+  // First opens today across every app in the Hourly tab, by hour, against yesterday up to the same hour.
+  function renderToday(model, separateApps) {
+    const block = el('today');
+    block.hidden = !model.newest;
+    if (block.hidden) return;
+    const isApp = function (name) { return name !== portfolio; };
+    const totals = hourlyTotals(model, 3, isApp);
+    const now = Date.now();
+    const reportedTo = model.newest + 3600000;
+    const stale = now - reportedTo > staleAfter;
+    block.className = 'today' + (stale ? ' stale' : '') + (surging(totals) ? ' surge' : '');
+    text('today-opens', count(totals.today));
+    text('today-change', change(totals));
+    el('today-change').className = totals.today !== null && totals.before !== null && totals.today < totals.before ? 'down' : 'up';
+    let note;
+    if (stale) {
+      note = 'Last data ' + minuteFormat.format(new Date(reportedTo)) + ' · ' + Math.floor((now - reportedTo) / 3600000) + ' h old';
+    } else if (model.latest < 0) {
+      note = 'No hours reported today';
+    } else {
+      const split = [];
+      if (partner) {
+        const own = hourlyTotals(model, 3, function (name) { return isApp(name) && !separateApps.has(name); });
+        const shared = hourlyTotals(model, 3, function (name) { return separateApps.has(name); });
+        if (own.today !== null) split.push(studio.label + ' ' + count(own.today));
+        if (shared.today !== null) split.push(partner.label + ' ' + count(shared.today));
+      }
+      note = split.concat('to ' + hourLabel(model.latest + 1)).join(' · ');
+    }
+    text('today-note', note);
+    const chart = el('today-hours');
+    chart.textContent = '';
+    const max = Math.max.apply(null, [1].concat(totals.hours, totals.earlier).map(Number));
+    for (let hour = 0; hour < 24; hour++) {
+      const column = document.createElement('span');
+      const earlier = document.createElement('i');
+      column.className = hour > model.latest ? 'ahead' : hour === model.latest ? 'latest' : '';
+      earlier.className = 'earlier';
+      earlier.style.height = (totals.earlier[hour] || 0) * 100 / max + '%';
+      column.appendChild(earlier);
+      if (totals.hours[hour] !== null) {
+        const current = document.createElement('i');
+        current.className = 'current';
+        current.style.height = Math.max(totals.hours[hour] ? 4 : 0, totals.hours[hour] * 100 / max) + '%';
+        column.appendChild(current);
+      }
+      chart.appendChild(column);
+    }
+  }
+  function todayNote(id, totals) {
+    const node = el(id);
+    if (totals.today === null) return;
+    const today = document.createElement('small');
+    today.className = 'today-note';
+    today.textContent = ' +' + count(totals.today) + ' today';
+    node.appendChild(today);
+  }
+  // The featured app shows opens today in place of landing visitors, and the portfolio adds today's numbers.
+  function renderHourlyDetails(model) {
+    const tile = el('featured-visitors-tile');
+    const opens = featuredApp ? hourlyTotals(model, 3, only(featuredApp)) : { today: null };
+    tile.className = surging(opens) ? 'surge' : '';
+    if (opens.today !== null) {
+      text('featured-visitors-label', 'Opens today' + (change(opens) ? ' · ' + change(opens).replace(' vs yday', '') : ''));
+      text('featured-visitors', count(opens.today));
+    } else text('featured-visitors-label', 'Landing visitors');
+    if (!portfolio) return;
+    todayNote('portfolio-clicks', hourlyTotals(model, 6, only(portfolio)));
+    todayNote('portfolio-visitors', hourlyTotals(model, 5, only(portfolio)));
   }
   function render(state, incidentsOnline, fxRates) {
     state = visible(state);
@@ -304,23 +465,29 @@
       text('third-dial-coverage', details(subscriptions));
     }
     const errors = products.filter(function (row) { return numeric(row[12]); });
-    const crash = products.filter(function (row) { return numeric(row[13]); });
     const open = state.incidents.filter(function (row) { return row[0] && !row[4] && studioKeys.has(row[1]); });
 
     text('health-status', errors.length && errors.length === apps.length ? 'Monitoring active' : 'Monitoring partial');
     el('health-status').parentNode.classList.toggle('complete', errors.length > 0 && errors.length === apps.length);
-    text('open-errors', count(errors.length ? sum(errors, 12) : null));
-    text('error-coverage', count(errors.length));
-    text('crash-coverage', crash.length ? 'Crash-free coverage · ' + details(crash) : 'Crash-free coverage unavailable');
+    renderHealth(errors, open, incidentsOnline);
     text('overview-day', dayLabel(day));
     text('overview-mrr', studioMrr);
     text('mrr-coverage', details(income));
     text('overview-daus', count(dau));
     const ranked = active.slice().sort(function (a, b) { return Number(b[8]) - Number(a[8]); });
     const shown = ranked.length > 5 ? 4 : 5;
+    const hourly = hourlyModel(state.hourly || [], new Date());
     const preview = ranked.slice(0, shown).map(function (r) { return [r[0], Number(r[8])]; });
     if (ranked.length > shown) preview.push(['Other reporting apps', sum(ranked.slice(shown), 8)]);
+    if (hourly.newest) {
+      const others = new Set(ranked.slice(shown).map(function (r) { return r[0]; }));
+      preview.forEach(function (item, index) {
+        const totals = hourlyTotals(hourly, 3, index < shown ? only(item[0]) : function (name) { return others.has(name); });
+        item.push(totals.today, surging(totals));
+      });
+    }
     meters('dau-meters', preview, 'Awaiting activity data');
+    renderToday(hourly, separateApps);
     const appKeys = new Set(active.map(function (r) { return r[0]; }));
     const opens = studioDaily.filter(function (r) { return r[1] === day && numeric(r[5]); });
     const comparable = day ? studioDaily.filter(function (r) { return appKeys.has(r[0]) && r[1] === daysBefore(day, 7) && numeric(r[3]); }) : [];
@@ -337,8 +504,7 @@
       return r[0] === portfolio && r[1] === portfolioRow[1] && r[2] === 'traffic_source' && numeric(r[5]);
     }).sort(function (a, b) { return Number(a[3]) - Number(b[3]); }).slice(0, 3);
     text('portfolio-source', sources.length ? 'Top source · ' + sources[0][4] + ' (' + count(sources[0][5]) + ')' : '');
-    text('overview-incident', open.length ? (open[0][1] + ' · ' + open[0][2]).slice(0, 120) : incidentsOnline ? 'No urgent incidents recorded' : 'Incident feed unavailable');
-    text('incident-coverage', open.length > 1 ? open.length + ' open incidents' : '');
+    renderHourlyDetails(hourly);
   }
 
   // App activity: one row per reporting app, a totals row, and a single line for apps without data.
@@ -507,7 +673,6 @@
   const labels = settings.labels || {};
   text('primary-mrr-label', studio.label + ' MRR');
   text('mrr-trend-label', studio.label + ' MRR · 28 DAYS');
-  text('open-issues-label', labels.openIssues || 'Open issues');
   text('activity-issues-label', labels.openIssues || 'Open issues');
   text('featured-success-label', labels.featuredSuccess || 'Success rate · 7d');
   text('third-dial-label', partner ? partner.label + ' MRR' : 'Paid subscriptions');

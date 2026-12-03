@@ -21,14 +21,18 @@
         <section class="panel">
           <h3>Production health</h3>
           <div class="status"><span></span><b id="health-status"></b></div>
-          <dl><div><dt id="open-issues-label">Open issues</dt><dd id="open-errors">—</dd></div><div><dt>Reporting apps</dt><dd id="error-coverage">—</dd></div></dl>
-          <small id="crash-coverage"></small>
+          <small id="health-summary" class="health-summary"></small>
+          <small id="overview-incident" class="health-incident" hidden></small>
         </section>
         <section class="panel telemetry">
           <h3>App telemetry</h3>
           <div class="pair"><small>Daily active users</small><small id="overview-day"></small></div>
           <div class="meters" id="dau-meters"></div>
-          <footer class="acquisition"><div><span id="overview-incident"></span><small id="incident-coverage"></small></div></footer>
+          <div class="today" id="today" hidden>
+            <div class="pair"><small>First opens today</small><span class="today-total"><b id="today-opens">—</b><small id="today-change"></small></span></div>
+            <div class="hours" id="today-hours" role="img" aria-label="First opens by hour, today against yesterday"></div>
+            <div class="pair"><small>00</small><small id="today-note"></small><small>24</small></div>
+          </div>
         </section>
       </div>
       <div class="middle">
@@ -53,7 +57,7 @@
           <dl class="ai-metrics">
             <div><dt>DAUs</dt><dd id="featured-daus">—</dd></div>
             <div><dt>App opens</dt><dd id="featured-opens">—</dd></div>
-            <div><dt>Landing visitors</dt><dd id="featured-visitors">—</dd></div>
+            <div id="featured-visitors-tile"><dt id="featured-visitors-label">Landing visitors</dt><dd id="featured-visitors">—</dd></div>
             <div><dt id="featured-version-label">Latest version</dt><dd id="featured-version-share">—</dd></div>
             <div><dt>Active subscriptions</dt><dd id="featured-subs">—</dd></div>
             <div><dt id="featured-success-label">Success rate · 7d</dt><dd id="featured-success-rate">—</dd></div>

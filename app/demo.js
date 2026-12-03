@@ -49,6 +49,21 @@
   var parts = {};
   storeDay.forEach(function (part) { parts[part.type] = part.value; });
 
+  // The last 48 complete hours. Pocket Trails is running well ahead of yesterday.
+  var hourly = [];
+  var hourNow = Math.floor(Date.now() / 3600000) * 3600000;
+  for (var back = 48; back >= 1; back--) {
+    var start = new Date(hourNow - back * 3600000);
+    var stamp = start.toISOString().slice(0, 13) + ':00:00Z';
+    var wave = Math.max(0, Math.round(4 * Math.sin((start.getUTCHours() - 5) * Math.PI / 14)));
+    var boost = back <= 24 ? 3 : 1;
+    hourly.push(['Pocket Trails', stamp, wave * boost, wave * boost + 1]);
+    hourly.push(['Paper Plan', stamp, Math.round(wave / 2), Math.round(wave / 2)]);
+    hourly.push(['Tide Table', stamp, back % 3 ? 0 : 1, back % 3 ? 0 : 1]);
+    hourly.push(['Orbit Notes', stamp, wave + 1, wave + 2]);
+    hourly.push(['studio.example', stamp, null, null, null, wave * 2, back % 5 ? 0 : 1]);
+  }
+
   window.jarvisDemo = {
     asOf: updated,
     apps: apps,
@@ -63,6 +78,7 @@
     incidents: [['demo-issue-1', 'Pocket Trails', 'Example sync delay', updated, null]],
     portfolio: [['studio.example', today, 7, 314, 12]],
     breakdowns: [['studio.example', today, 'traffic_source', 1, 'Search', 124]],
+    hourly: hourly,
     store: [['Orbit Notes', parts.year + '-' + parts.month + '-' + parts.day, 'App Store', 'iOS', 'EUR', 18.6, 6]]
   };
 }());

@@ -64,6 +64,15 @@
       ]
     },
     {
+      "sheet": "Hourly",
+      "feedKey": "hourly",
+      "key": ["App or site", "Hour start UTC"],
+      "columns": [
+        "App or site", "Hour start UTC", "New users", "First opens", "New trials", "Site visitors", "Contact clicks",
+        "Urgent incidents opened", "Analytics synced UTC", "Billing synced UTC", "Monitoring synced UTC"
+      ]
+    },
+    {
       "sheet": "Remote",
       "key": [],
       "columns": ["Mode", "Command ID"]
