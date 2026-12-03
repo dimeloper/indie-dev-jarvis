@@ -210,7 +210,15 @@
 #studio-command .meters > div.with-today {
   grid-template-columns:1fr auto auto
 }
-#studio-command .meters > div.with-today small {
+#studio-command .meters > div span .tag {
+  margin-left:5px;
+  border:1px solid var(--studio-border);
+  border-radius:3px;
+  padding:0 3px;
+  font-size:9px;
+  letter-spacing:.06em
+}
+#studio-command .meters > div.with-today > small {
   align-self:center;
   font-size:10.5px
 }

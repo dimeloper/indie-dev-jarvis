@@ -188,6 +188,12 @@
       const number = document.createElement('b');
       const bar = document.createElement('i');
       label.textContent = item[0];
+      if (item.tag) {
+        const tag = document.createElement('small');
+        tag.className = 'tag';
+        tag.textContent = item.tag;
+        label.appendChild(tag);
+      }
       number.textContent = count(item[1]);
       bar.style.setProperty('--bar', (item[1] * 100 / max) + '%');
       line.appendChild(label);
@@ -335,8 +341,9 @@
     text('featured-success-rate', percent(product[22]));
     renderStoreProceeds(state.store || [], fxRates);
   }
-  // Production health in two lines: status, then issues, coverage and incidents. An open incident gets its own line.
-  function renderHealth(errors, open, incidentsOnline) {
+  // Production health in two lines: status, then open issues and how many apps report them.
+  // An open incident gets its own line; "no incidents" is the normal state and is left unsaid.
+  function renderHealth(errors, open, incidentsOnline, appCount) {
     const summary = el('health-summary');
     summary.textContent = '';
     function part(value, label) {
@@ -351,12 +358,10 @@
     }
     if (errors.length) {
       const issues = sum(errors, 12);
-      let label = (labels.openIssues || 'Open issues').replace(/^./, function (first) { return first.toLowerCase(); });
-      if (issues === 1) label = label.replace(/s$/, '');
-      part(issues, label);
+      part(issues, issues === 1 ? 'open issue' : 'open issues');
     }
-    part(errors.length, errors.length === 1 ? 'app reporting' : 'apps reporting');
-    if (!open.length) part(null, incidentsOnline ? 'no incidents' : 'incident feed unavailable');
+    part(errors.length, 'of ' + count(appCount) + (appCount === 1 ? ' app' : ' apps'));
+    if (!incidentsOnline) part(null, 'no incident feed');
     const incident = el('overview-incident');
     incident.hidden = !open.length;
     incident.textContent = open.length ? (open[0][1] + ' · ' + open[0][2]).slice(0, 120) +
@@ -366,6 +371,7 @@
   function renderToday(model, separateApps) {
     const block = el('today');
     block.hidden = !model.newest;
+    el('call-today').hidden = true;
     if (block.hidden) return;
     const isApp = function (name) { return name !== portfolio; };
     const totals = hourlyTotals(model, 3, isApp);
@@ -383,13 +389,17 @@
       note = 'No hours reported today';
     } else {
       const split = [];
+      const own = hourlyTotals(model, 3, function (name) { return isApp(name) && !separateApps.has(name); });
+      const shared = hourlyTotals(model, 3, function (name) { return separateApps.has(name); });
       if (partner) {
-        const own = hourlyTotals(model, 3, function (name) { return isApp(name) && !separateApps.has(name); });
-        const shared = hourlyTotals(model, 3, function (name) { return separateApps.has(name); });
         if (own.today !== null) split.push(studio.label + ' ' + count(own.today));
         if (shared.today !== null) split.push(partner.label + ' ' + count(shared.today));
       }
       note = split.concat('to ' + hourLabel(model.latest + 1)).join(' · ');
+      // The call strip has no room to say a figure is old, so it shows today only while the data is fresh.
+      text('call-studio-today', count(own.today));
+      text('call-partner-today', count(shared.today));
+      el('call-today').hidden = false;
     }
     text('today-note', note);
     const chart = el('today-hours');
@@ -469,15 +479,20 @@
 
     text('health-status', errors.length && errors.length === apps.length ? 'Monitoring active' : 'Monitoring partial');
     el('health-status').parentNode.classList.toggle('complete', errors.length > 0 && errors.length === apps.length);
-    renderHealth(errors, open, incidentsOnline);
+    renderHealth(errors, open, incidentsOnline, apps.length);
     text('overview-day', dayLabel(day));
     text('overview-mrr', studioMrr);
     text('mrr-coverage', details(income));
     text('overview-daus', count(dau));
-    const ranked = active.slice().sort(function (a, b) { return Number(b[8]) - Number(a[8]); });
+    // The list covers every app, the partner's included and tagged; the totals above stay with the studio.
+    const ranked = activeOn(state.apps, day).sort(function (a, b) { return Number(b[8]) - Number(a[8]); });
     const shown = ranked.length > 5 ? 4 : 5;
     const hourly = hourlyModel(state.hourly || [], new Date());
-    const preview = ranked.slice(0, shown).map(function (r) { return [r[0], Number(r[8])]; });
+    const preview = ranked.slice(0, shown).map(function (r) {
+      const item = [r[0], Number(r[8])];
+      if (partner && separateApps.has(r[0])) item.tag = partner.label;
+      return item;
+    });
     if (ranked.length > shown) preview.push(['Other reporting apps', sum(ranked.slice(shown), 8)]);
     if (hourly.newest) {
       const others = new Set(ranked.slice(shown).map(function (r) { return r[0]; }));
