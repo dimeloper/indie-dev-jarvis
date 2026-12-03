@@ -199,7 +199,7 @@
       line.appendChild(label);
       if (item.length > 2) {
         const today = document.createElement('small');
-        today.textContent = item[2] === null ? '—' : '+' + count(item[2]) + ' today';
+        today.textContent = item[2] === null ? '—' : count(item[2]) + ' new today';
         line.appendChild(today);
         line.className = item[3] ? 'with-today surge' : 'with-today';
       }
@@ -373,6 +373,15 @@
     block.hidden = !model.newest;
     el('call-today').hidden = true;
     if (block.hidden) return;
+    // Call has no room for an age warning, so its label carries the hour the figures run to.
+    if (model.latest >= 0) {
+      const own = hourlyTotals(model, 3, function (name) { return name !== portfolio && !separateApps.has(name); });
+      const shared = hourlyTotals(model, 3, function (name) { return separateApps.has(name); });
+      text('call-today-label', 'Opens to ' + hourLabel(model.latest + 1));
+      text('call-studio-today', count(own.today));
+      text('call-partner-today', count(shared.today));
+      el('call-today').hidden = false;
+    }
     const isApp = function (name) { return name !== portfolio; };
     const totals = hourlyTotals(model, 3, isApp);
     const now = Date.now();
@@ -396,10 +405,6 @@
         if (shared.today !== null) split.push(partner.label + ' ' + count(shared.today));
       }
       note = split.concat('to ' + hourLabel(model.latest + 1)).join(' · ');
-      // The call strip has no room to say a figure is old, so it shows today only while the data is fresh.
-      text('call-studio-today', count(own.today));
-      text('call-partner-today', count(shared.today));
-      el('call-today').hidden = false;
     }
     text('today-note', note);
     const chart = el('today-hours');
